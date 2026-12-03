@@ -1,0 +1,20 @@
+{
+  "name": "ghost-stream",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Privacy-preserving HLS/fMP4 timeline fault reproducer with blind replay & media provenance verification.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @ghost-stream/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "test:core": "pnpm --filter @ghost-stream/core test",
+    "test:pbt": "pnpm --filter @ghost-stream/core test:pbt",
+    "donors:build": "python3 packages/donors/scripts/build-donors.py",
+    "verify:kiroween": "node scripts/verify-kiroween.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

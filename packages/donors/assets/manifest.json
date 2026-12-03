@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "donors": {
+    "donor-video-2s": {
+      "id": "donor-video-2s",
+      "version": "1.0.0",
+      "segmentDurationSec": 2.0,
+      "videoTimescale": 1000,
+      "hasAudio": false,
+      "totalBytes": 34836,
+      "initBytes": 757,
+      "initSha256": "2b5c77c073c695d49401e123e8ceec4f02efa1cb98680ea35ea4998a1533fe8b",
+      "segments": [
+        {
+          "file": "s1.m4s",
+          "bytes": 8290,
+          "mdatSha256": "1ac1e74ff477b5b671e0a1e21065a2aa94cc96ac4c3490384bb7ca8dbe94cae0"
+        },
+        {
+          "file": "s2.m4s",
+          "bytes": 8578,
+          "mdatSha256": "3be856d898cf7d3d5cfa8a65ad6ccd294d92e873763dc2d16cb8f15863397a0c"
+        },
+        {
+          "file": "s3.m4s",
+          "bytes": 8516,
+          "mdatSha256": "ad1ccb672c8c76c43e4a9e5366ae239dbfa951788e0235a1aca96bc74a4f8e25"
+        },
+        {
+          "file": "s4.m4s",
+          "bytes": 8440,
+          "mdatSha256": "3530a6d03ef6c902a83bf29c806775c924d87e2b3809b9cc520997bc76ed7271"
+        }
+      ],
+      "notes": "Public blue-slate 4x2.0s video donor for F1/F2/F4/F5 timeline grafting."
+    },
+    "donor-av-beat": {
+      "id": "donor-av-beat",
+      "version": "1.0.0",
+      "segmentDurationSec": 1.92,
+      "videoTimescale": 90000,
+      "hasAudio": true,
+      "totalBytes": 59589,
+      "initBytes": 1240,
+      "initSha256": "906e1bbe03c426c0c5c6a70cb5a0aa55b6e970de14ad01e859cd2af92ae9834f",
+      "segments": [
+        {
+          "file": "s1.m4s",
+          "bytes": 14750,
+          "mdatSha256": "66d9afd58e795897fbaaf99e6eb8e761ea849d04f62f13156c7ac7e2458b8c32"
+        },
+        {
+          "file": "s2.m4s",
+          "bytes": 14552,
+          "mdatSha256": "d0e101e10e692740e34ed326113fe27489457addb74e9dbd059bed71db958c17"
+        },
+        {
+          "file": "s3.m4s",
+          "bytes": 14694,
+          "mdatSha256": "c8dd74a9a55c73b72f8cbdb929e1c7dba1e5ff3914991d88adcb40abfd2e24ca"
+        },
+        {
+          "file": "s4.m4s",
+          "bytes": 14098,
+          "mdatSha256": "c9d8fe0e46f76e746aff6cd566ffe36d96024baebf94fb9148b24e4759a372c1"
+        }
+      ],
+      "notes": "Public blue-slate 4x1.92s muxed H.264 + 48kHz AAC click-track donor for F3 A/V drift."
+    }
+  },
+  "samples": {
+    "sample-confidential-board": {
+      "id": "sample-confidential-board",
+      "version": "1.0.0",
+      "segmentDurationSec": 2.0,
+      "videoTimescale": 90000,
+      "hasAudio": false,
+      "totalBytes": 36905,
+      "initBytes": 757,
+      "initSha256": "8bd5b5e9c16980e3f9bc8a51acf096e1740e9e0621cb90b6770de5ee05229763",
+      "segments": [
+        {
+          "file": "s1.m4s",
+          "bytes": 8995,
+          "mdatSha256": "56661260638556cb08c2bed0f9f6d896d6ca7fa14d84b73b83a225aed4fe62f1"
+        },
+        {
+          "file": "s2.m4s",
+          "bytes": 8993,
+          "mdatSha256": "8a5f29bd94b248041bbf1e190522865bb7ffba864693f8cbaaa221087dec78d7"
+        },
+        {
+          "file": "s3.m4s",
+          "bytes": 9027,
+          "mdatSha256": "d86fc42bd397b8d7cc4e9bb7db8aaada95769a1579003fcd876a91546283841f"
+        },
+        {
+          "file": "s4.m4s",
+          "bytes": 8878,
+          "mdatSha256": "cfff958162070862221dcc32f1e40f05506ec47bd04d8c5b7f5cd7543079c076"
+        }
+      ],
+      "notes": "Simulated confidential stream (90k timescale) with +1.25s TFDT jump on seg 2."
+    }
+  }
+}

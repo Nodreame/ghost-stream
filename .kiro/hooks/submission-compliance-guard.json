@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Kiroween 2026 Compliance Guard",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "pnpm verify:kiroween"
+      }
+    }
+  ]
+}
