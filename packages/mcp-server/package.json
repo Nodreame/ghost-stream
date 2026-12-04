@@ -13,7 +13,7 @@
   "scripts": {
     "build": "node scripts/ensure-core-built.mjs && tsc -p tsconfig.json",
     "typecheck": "node scripts/ensure-core-built.mjs && tsc --noEmit -p tsconfig.json",
-    "test": "node scripts/ensure-core-built.mjs && vitest run --passWithNoTests"
+    "test": "node scripts/ensure-core-built.mjs && tsc -p tsconfig.json && vitest run"
   },
   "dependencies": {
     "@ghost-stream/core": "workspace:*",
