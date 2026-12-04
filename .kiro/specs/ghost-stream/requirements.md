@@ -414,7 +414,7 @@ This document covers the complete final state:
 2. FOR ALL generated segment duration lists and timescale pairs (including 1000, 48000, 90000, and 44100), converting each boundary between timescales SHALL preserve the boundary exactly when the exact rational boundary is an integer in the target timescale.
 3. FOR ALL generated boundary sequences of length up to 1000, the absolute Quantization_Error at every index SHALL be at most 0.5 tick of the target timescale, independent of the index (non-accumulating rounding error).
 4. FOR ALL generated 64-bit `tfdt` values from 0 to 2^64 - 1, writing then parsing a version 1 `tfdt` SHALL return the identical `BigInt`.
-5. FOR ALL generated rational pairs, converting from timescale A to B and back to A SHALL return a value within 1 tick of the original.
+5. FOR ALL generated rational pairs, converting from timescale A to B and back to A SHALL return a value within `(A + B) / (2B)` ticks of timescale A (within 1 tick of the coarser timescale `min(A, B)`, and within 1 tick of A whenever `B >= A`).
 6. IF P1 fails, THEN THE PBT_Suite SHALL report the `fast-check` seed and the shrunk counterexample.
 
 ### Requirement 25: Required Property P2, Media Provenance and Privacy Invariance

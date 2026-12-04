@@ -558,7 +558,7 @@ Requirements 24-29 already name and specify six required `fast-check` properties
 
 ### Property 1: Rational boundary preservation and bounded, non-accumulating rounding
 
-For all generated segment-duration lists, timescale pairs (including 1000, 48000, 90000, and 44100), and 64-bit `tfdt` values, converting a boundary between timescales through `Timeline_Arithmetic.toTimescale` preserves the boundary exactly whenever the exact rational boundary is an integer in the target timescale; the absolute `Quantization_Error` at every index of a boundary sequence up to length 1000 is at most 0.5 tick of the target timescale regardless of index; writing then parsing a version-1 `tfdt` returns the identical `BigInt` for every value from 0 to 2^64 - 1; and converting a rational from timescale A to B and back to A returns a value within 1 tick of the original.
+For all generated segment-duration lists, timescale pairs (including 1000, 48000, 90000, and 44100), and 64-bit `tfdt` values, converting a boundary between timescales through `Timeline_Arithmetic.toTimescale` preserves the boundary exactly whenever the exact rational boundary is an integer in the target timescale; the absolute `Quantization_Error` at every index of a boundary sequence up to length 1000 is at most 0.5 tick of the target timescale regardless of index; writing then parsing a version-1 `tfdt` returns the identical `BigInt` for every value from 0 to 2^64 - 1; and converting a rational from timescale A to B and back to A returns a value within `(A + B) / (2B)` ticks of timescale A (within 1 tick of the coarser timescale `min(A, B)`, and within 1 tick of A whenever `B >= A`).
 
 **Validates: Requirements 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 1.3, 1.4, 2.4, 4.1, 4.2, 4.3, 4.4, 4.6, 4.7**
 
