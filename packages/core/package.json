@@ -18,8 +18,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests",
-    "test:pbt": "vitest run tests/pbt --passWithNoTests"
+    "test": "node ../../scripts/check-pbt-suite.mjs && vitest run",
+    "test:pbt": "node ../../scripts/check-pbt-suite.mjs && vitest run tests/pbt/"
   },
   "dependencies": {
     "fflate": "0.8.3"

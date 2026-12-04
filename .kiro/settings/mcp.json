@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ghost-stream": {
+      "command": "node",
+      "args": ["packages/mcp-server/dist/index.js"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": ["inspect_public_recipe", "verify_sanitization", "graft_from_recipe"]
+    }
+  }
+}

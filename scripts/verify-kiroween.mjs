@@ -5,7 +5,10 @@ import { execSync } from 'node:child_process';
 const root = process.cwd();
 const errors = [];
 
+const checked = [];
+
 const checkFile = (rel) => {
+  checked.push(rel);
   if (!fs.existsSync(path.join(root, rel))) {
     errors.push(`Missing required file: ${rel}`);
   }
@@ -18,14 +21,17 @@ checkFile('.kiro/steering/architecture-invariants.md');
 checkFile('.kiro/steering/tech.md');
 checkFile('packages/donors/assets/manifest.json');
 
-// Verify .kiro is NOT ignored by git
-try {
-  const ignored = execSync('git check-ignore .kiro', { cwd: root, stdio: 'pipe' }).toString().trim();
-  if (ignored) {
-    errors.push(`.kiro MUST NOT be gitignored (matched: ${ignored})`);
+// Verify .kiro (and its settings/specs subdirectories) are NOT ignored by git
+for (const target of ['.kiro', '.kiro/settings', '.kiro/specs']) {
+  checked.push(`${target} is not gitignored`);
+  try {
+    const ignored = execSync(`git check-ignore ${target}`, { cwd: root, stdio: 'pipe' }).toString().trim();
+    if (ignored) {
+      errors.push(`${target} MUST NOT be gitignored (matched: ${ignored})`);
+    }
+  } catch {
+    // exit code 1 means NOT ignored — this is what we want
   }
-} catch {
-  // exit code 1 means NOT ignored — this is what we want
 }
 
 if (errors.length > 0) {
@@ -34,4 +40,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+console.log('Checked:');
+for (const c of checked) console.log(`  - ${c}`);
 console.log('✅ Kiroween 2026 compliance guard passed.');

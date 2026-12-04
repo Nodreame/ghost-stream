@@ -13,6 +13,8 @@
     "test:core": "pnpm --filter @ghost-stream/core test",
     "test:pbt": "pnpm --filter @ghost-stream/core test:pbt",
     "donors:build": "python3 packages/donors/scripts/build-donors.py",
+    "verify:donors": "node scripts/check-donors-determinism.mjs",
+    "test:scripts": "node --test scripts/check-donors-determinism.test.mjs",
     "verify:kiroween": "node scripts/verify-kiroween.mjs"
   },
   "engines": {

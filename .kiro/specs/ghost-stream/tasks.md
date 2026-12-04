@@ -465,20 +465,20 @@ The six required property-based tests P1-P6 live in `packages/core/tests/pbt` (`
     - Assert the exact tool list, each success shape, rejection of non-`.zip` and non-`.json` paths, rejection of a pack with a non-allowlisted entry without echoing it, and the 64 KiB cap.
     - _Requirements: 23.1, 23.5, 23.6_
 
-- [ ] 20. CI and verify gates
-  - [ ] 20.1 Wire the test, build, and PBT gates
+- [x] 20. CI and verify gates
+  - [x] 20.1 Wire the test, build, and PBT gates
     - Add `scripts/check-pbt-suite.mjs`, which fails with a nonzero exit if any of the six property test files P1-P6 is missing from `packages/core/tests/pbt` or lacks its `Property N` tag or a `numRuns` of at least 100.
     - Change `packages/core/package.json` `test:pbt` to run the guard first, then `vitest run --dir tests/pbt`. Keep `test` running both the unit tests and the PBT suite.
     - Confirm the root `test`, `test:pbt`, and `build` scripts cover Core, web, and MCP with `strict` TypeScript. Keep `.kiro/hooks/pbt-on-core-save.json` working with the updated script.
     - _Requirements: 30.1, 30.2, 30.3_
 
-  - [ ] 20.2 Add the donors determinism and verify:kiroween checks
+  - [x] 20.2 Add the donors determinism and verify:kiroween checks
     - Add `scripts/check-donors-determinism.mjs`, which runs `pnpm donors:build` twice, hashes every generated file and `manifest.json`, and fails if they differ. Add a root script `verify:donors`.
     - Keep `scripts/verify-kiroween.mjs` passing. It requires the steering files, `LICENSE`, `README.md`, the manifest, and a `.kiro` that is not gitignored.
     - Assert in the Core build config that there is no `ffmpeg.wasm` dependency, and that the build runs offline with no API key.
     - _Requirements: 30.4, 30.5, 30.6, 30.7_
 
-- [ ] 21. Final checkpoint - Full gates
+- [x] 21. Final checkpoint - Full gates
   - Ensure all tests pass, ask the user if questions arise. This covers `pnpm test`, `pnpm test:pbt`, `pnpm build`, and `pnpm verify:kiroween`.
 
 ## Notes

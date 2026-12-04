@@ -849,6 +849,61 @@
         "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
         "timestamp": 1796378734576
       }
+    ],
+    "19.3 Write unit tests for the MCP tools": [
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796380726191
+      },
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381079578
+      }
+    ],
+    "20.1 Wire the test, build, and PBT gates": [
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796380739943
+      },
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381316238
+      }
+    ],
+    "20.2 Add the donors determinism and verify:kiroween checks": [
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381316364
+      },
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381612894
+      }
+    ],
+    "20. CI and verify gates": [
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381613021
+      }
+    ],
+    "21. Final checkpoint - Full gates": [
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381613153
+      },
+      {
+        "executionId": "4788dfc5-90d2-487a-9b52-45eafce896f7",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796381807201
+      }
     ]
   }
 }
