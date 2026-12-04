@@ -1,0 +1,1205 @@
+@import "tailwindcss";
+
+/*
+ * Obsidian Forensic Stream Surgery: theme tokens.
+ * System font stacks only. No web-font downloads, so the page makes zero outbound requests
+ * (Requirements 19.6, 20.1).
+ */
+@theme {
+  /* Canvas */
+  --color-obsidian: #07090e;
+  --color-obsidian-raised: #0b0f17;
+  --color-obsidian-panel: #0f1520;
+
+  /* Lines and text */
+  --color-line: #1a2231;
+  --color-line-strong: #2a3649;
+  --color-ink: #e6edf7;
+  --color-ink-dim: #8b98ad;
+  --color-ink-faint: #566174;
+
+  /* Quarantine (left chamber), surgical donor (right chamber), patch indicators */
+  --color-crimson: #ef4444;
+  --color-crimson-deep: #7f1d1d;
+  --color-cyan-glow: #22d3ee;
+  --color-cyan-deep: #0e7490;
+  --color-emerald-patch: #10b981;
+  --color-emerald-deep: #065f46;
+
+  /* Evidence layers: structural (amber), player (violet), observable (pink). Distinct from the
+     crimson / cyan / emerald roles above. */
+  --color-ev-structural: #fbbf24;
+  --color-ev-player: #a78bfa;
+  --color-ev-observable: #f472b6;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-glow-cyan: 0 0 0 1px rgb(34 211 238 / 0.35), 0 0 24px rgb(34 211 238 / 0.22), inset 0 0 32px rgb(34 211 238 / 0.06);
+  --shadow-glow-crimson: 0 0 0 1px rgb(239 68 68 / 0.4), 0 0 20px rgb(239 68 68 / 0.15), inset 0 0 32px rgb(239 68 68 / 0.05);
+  --shadow-glow-emerald: 0 0 0 1px rgb(16 185 129 / 0.4), 0 0 18px rgb(16 185 129 / 0.2);
+}
+
+:root {
+  color-scheme: dark;
+  --grid-size: 32px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-obsidian);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(34 211 238 / 0.28);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan-glow);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Subtle blueprint grid. CSS gradients only. */
+  .grid-bg {
+    background-color: var(--color-obsidian);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgb(34 211 238 / 0.05), transparent 70%),
+      linear-gradient(to right, rgb(138 160 190 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(138 160 190 / 0.05) 1px, transparent 1px),
+      linear-gradient(to right, rgb(138 160 190 / 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(138 160 190 / 0.025) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      var(--grid-size) var(--grid-size),
+      var(--grid-size) var(--grid-size),
+      calc(var(--grid-size) / 4) calc(var(--grid-size) / 4),
+      calc(var(--grid-size) / 4) calc(var(--grid-size) / 4);
+  }
+
+  /* CRT-style scanline overlay. Decorative, never intercepts input. */
+  .scanlines {
+    position: relative;
+    isolation: isolate;
+  }
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.028) 0,
+      rgb(255 255 255 / 0.028) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: overlay;
+  }
+  /* A slow sweep band, only when the user has not asked for reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .scanlines::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, rgb(34 211 238 / 0.05) 50%, transparent 100%);
+      background-size: 100% 18%;
+      background-repeat: no-repeat;
+      animation: scan-sweep 9s linear infinite;
+    }
+  }
+
+  /* Left chamber: quarantined original, crimson borders and corner brackets. */
+  .chamber-crimson {
+    position: relative;
+    color: var(--color-crimson);
+    border: 1px solid rgb(239 68 68 / 0.45);
+    border-radius: 2px;
+    background:
+      linear-gradient(180deg, rgb(239 68 68 / 0.06), transparent 40%),
+      var(--color-obsidian-raised);
+    box-shadow: var(--shadow-glow-crimson);
+  }
+  .chamber-crimson::before,
+  .chamber-crimson::after,
+  .chamber-cyan::before,
+  .chamber-cyan::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: currentColor;
+    border-style: solid;
+    border-width: 0;
+  }
+  .chamber-crimson::before,
+  .chamber-cyan::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+  .chamber-crimson::after,
+  .chamber-cyan::after {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+
+  /* Right chamber: surgical donor, cyan glow. */
+  .chamber-cyan {
+    position: relative;
+    color: var(--color-cyan-glow);
+    border: 1px solid rgb(34 211 238 / 0.45);
+    border-radius: 2px;
+    background:
+      linear-gradient(180deg, rgb(34 211 238 / 0.07), transparent 40%),
+      var(--color-obsidian-raised);
+    box-shadow: var(--shadow-glow-cyan);
+  }
+
+  /* Reusable cyan glow for any element. */
+  .glow-cyan {
+    box-shadow: var(--shadow-glow-cyan);
+    text-shadow: 0 0 12px rgb(34 211 238 / 0.55);
+  }
+
+  /* Emerald marker for applied single-variable patches. */
+  .patch-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-emerald-patch);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .patch-indicator::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-emerald-patch);
+    box-shadow: var(--shadow-glow-emerald);
+  }
+
+  /* Rotated CONFIDENTIAL stamp. */
+  .seal-stamp {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    transform: rotate(-6deg);
+    color: var(--color-crimson);
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    outline: 1px solid rgb(239 68 68 / 0.5);
+    outline-offset: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.88;
+    mix-blend-mode: screen;
+    user-select: none;
+  }
+
+  /* Monospace telemetry readout. */
+  .telemetry {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry b,
+  .telemetry strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* Small uppercase mono label used for chamber headings and evidence-layer tags. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #7c899f;
+  }
+}
+
+@layer components {
+  /* ---------- Page chrome ---------- */
+  .skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 50;
+    padding: 0.5rem 0.9rem;
+    background: var(--color-obsidian-panel);
+    color: var(--color-ink);
+    border: 1px solid var(--color-cyan-glow);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+  .wordmark {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  .wordmark span {
+    color: var(--color-cyan-glow);
+    text-shadow: 0 0 14px rgb(34 211 238 / 0.5);
+  }
+  .mode-badge {
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ink-dim);
+  }
+  .mode-badge[data-mode="recipient"] {
+    color: var(--color-cyan-glow);
+    border-color: rgb(34 211 238 / 0.5);
+  }
+  .value-sentence {
+    margin: 1.5rem 0 0;
+    max-width: 60rem;
+    font-size: clamp(1.45rem, 3.2vw, 2.35rem);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .hl-crimson {
+    color: var(--color-crimson);
+    text-shadow: 0 0 22px rgb(239 68 68 / 0.35);
+  }
+  .hl-cyan {
+    color: var(--color-cyan-glow);
+    text-shadow: 0 0 22px rgb(34 211 238 / 0.4);
+  }
+
+  /* ---------- Hero control bar ---------- */
+  .hero-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgb(239 68 68 / 0.06), transparent 35%, transparent 65%, rgb(34 211 238 / 0.07)), var(--color-obsidian-raised);
+  }
+  @media (min-width: 640px) {
+    .hero-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  .btn-hero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem 2rem;
+    border: 2px solid transparent;
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--color-obsidian), var(--color-obsidian)) padding-box,
+      linear-gradient(90deg, var(--color-crimson), var(--color-cyan-glow)) border-box;
+    color: var(--color-ink);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: -8px 0 28px rgb(239 68 68 / 0.22), 8px 0 28px rgb(34 211 238 / 0.28);
+    transition: transform 120ms ease, box-shadow 160ms ease;
+  }
+  .btn-hero:hover {
+    transform: translateY(-1px);
+    box-shadow: -10px 0 36px rgb(239 68 68 / 0.32), 10px 0 36px rgb(34 211 238 / 0.42);
+  }
+  .btn-hero:active {
+    transform: translateY(0);
+  }
+  .btn-hero:focus-visible {
+    outline-color: var(--color-ink);
+    outline-offset: 4px;
+  }
+  .patch-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0.9rem 0.55rem 0.7rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 3px;
+    background: var(--color-obsidian);
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .patch-toggle:hover {
+    border-color: rgb(16 185 129 / 0.6);
+  }
+  .patch-toggle[aria-pressed="true"] {
+    border-color: var(--color-emerald-patch);
+    box-shadow: var(--shadow-glow-emerald);
+  }
+  .patch-toggle:focus-visible {
+    outline-color: var(--color-emerald-patch);
+  }
+  .patch-toggle-track {
+    position: relative;
+    flex: none;
+    width: 2.6rem;
+    height: 1.4rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 9999px;
+    background: var(--color-obsidian-panel);
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+  .patch-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-ink-dim);
+    transition: transform 160ms ease, background 160ms ease;
+  }
+  .patch-toggle[aria-pressed="true"] .patch-toggle-track {
+    background: var(--color-emerald-deep);
+    border-color: var(--color-emerald-patch);
+  }
+  .patch-toggle[aria-pressed="true"] .patch-toggle-thumb {
+    transform: translateX(1.2rem);
+    background: var(--color-emerald-patch);
+    box-shadow: 0 0 10px rgb(16 185 129 / 0.8);
+  }
+  .patch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid rgb(16 185 129 / 0.45);
+    border-radius: 2px;
+    background: rgb(16 185 129 / 0.08);
+    color: var(--color-emerald-patch);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Small controls ---------- */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-cyan-glow);
+    color: var(--color-cyan-glow);
+  }
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--color-obsidian);
+  }
+  .segmented-option {
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-dim);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .segmented-option + .segmented-option {
+    border-left: 1px solid var(--color-line-strong);
+  }
+  .segmented-option:hover {
+    color: var(--color-ink);
+  }
+  .segmented-option[aria-checked="true"] {
+    background: rgb(34 211 238 / 0.14);
+    color: var(--color-cyan-glow);
+    box-shadow: inset 0 -2px 0 var(--color-cyan-glow);
+  }
+  .segmented-option:focus-visible {
+    outline-offset: -3px;
+  }
+  .xo-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: var(--color-obsidian);
+  }
+  .xo-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+  }
+  .xo-counter-ok {
+    border-color: rgb(16 185 129 / 0.45);
+  }
+  .xo-counter-ok .xo-dot {
+    background: var(--color-emerald-patch);
+    box-shadow: var(--shadow-glow-emerald);
+  }
+  .xo-counter-ok b {
+    color: var(--color-emerald-patch);
+  }
+  .xo-counter-alert {
+    border-color: var(--color-crimson);
+    background: rgb(239 68 68 / 0.12);
+    box-shadow: var(--shadow-glow-crimson);
+  }
+  .xo-counter-alert .xo-dot {
+    background: var(--color-crimson);
+  }
+  .xo-counter-alert b {
+    color: var(--color-crimson);
+  }
+
+  /* ---------- Evidence tags and chips ---------- */
+  .ev-tag {
+    --ev: var(--color-ink-dim);
+    display: inline-block;
+    width: fit-content;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--ev);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ev) 12%, transparent);
+    color: var(--ev);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ev-tag[data-layer="structural"] {
+    --ev: var(--color-ev-structural);
+  }
+  .ev-tag[data-layer="player"] {
+    --ev: var(--color-ev-player);
+  }
+  .ev-tag[data-layer="observable"] {
+    --ev: var(--color-ev-observable);
+  }
+  .chip {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: rgb(138 160 190 / 0.06);
+    color: var(--color-ink-dim);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip-cyan {
+    border-color: rgb(34 211 238 / 0.5);
+    background: rgb(34 211 238 / 0.1);
+    color: var(--color-cyan-glow);
+  }
+  .badge-crimson,
+  .badge-cyan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .badge-crimson {
+    color: var(--color-crimson);
+    background: rgb(239 68 68 / 0.1);
+  }
+  .badge-cyan {
+    color: var(--color-cyan-glow);
+    background: rgb(34 211 238 / 0.1);
+    text-shadow: 0 0 10px rgb(34 211 238 / 0.45);
+  }
+
+  /* ---------- Chambers ---------- */
+  /* Hazard-tape strips on the crimson chamber's top and bottom edges. */
+  .hazard-corners {
+    background-image:
+      repeating-linear-gradient(-45deg, var(--color-crimson) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(-45deg, var(--color-crimson) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, rgb(239 68 68 / 0.06), transparent 40%);
+    background-size: 56px 4px, 56px 4px, 100% 100%;
+    background-position: 0 0, 100% 100%, 0 0;
+    background-repeat: no-repeat;
+    background-color: var(--color-obsidian-raised);
+  }
+  .video-slot {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: #04060a;
+  }
+  .video-slot video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #04060a;
+  }
+  .video-slot-crimson {
+    border-color: rgb(239 68 68 / 0.5);
+  }
+  .video-slot-cyan {
+    border-color: rgb(34 211 238 / 0.5);
+  }
+  .video-slot-caption {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-dim);
+    pointer-events: none;
+  }
+  .drop-zone {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 1px dashed rgb(239 68 68 / 0.5);
+    border-radius: 2px;
+    color: var(--color-crimson);
+    background: rgb(239 68 68 / 0.04);
+  }
+  .conduit-panel,
+  .lanes-panel {
+    position: relative;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-obsidian-panel) 70%, transparent);
+  }
+  .conduit-panel[data-patched="true"] {
+    border-color: rgb(16 185 129 / 0.6);
+    box-shadow: var(--shadow-glow-emerald);
+  }
+
+  /* ---------- Conduit flow (vertical on narrow screens, horizontal-in-column on wide) ---------- */
+  .conduit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .conduit-port {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .conduit-port-crimson {
+    color: var(--color-crimson);
+  }
+  .conduit-port-cyan {
+    color: var(--color-cyan-glow);
+  }
+  .conduit-pipe {
+    position: relative;
+    width: 0.5rem;
+    height: 5.5rem;
+    border: 1px solid rgb(16 185 129 / 0.55);
+    border-radius: 9999px;
+    background: rgb(16 185 129 / 0.08);
+    overflow: visible;
+  }
+  .conduit-flow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: repeating-linear-gradient(to bottom, var(--color-emerald-patch) 0 6px, transparent 6px 16px);
+    background-size: 100% 16px;
+    opacity: 0.85;
+    animation: conduit-flow-v 1.2s linear infinite;
+  }
+  .conduit-scalpel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 2px;
+    border-radius: 9999px;
+    background: var(--color-obsidian);
+    color: var(--color-emerald-patch);
+  }
+  .conduit-panel[data-patched="true"] .conduit-pipe {
+    box-shadow: var(--shadow-glow-emerald);
+  }
+
+  /* ---------- Live lanes ---------- */
+  .lane {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: var(--color-obsidian-raised);
+  }
+  .lane-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .lane-skeleton {
+    height: 0.9rem;
+    margin-top: 0.5rem;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgb(138 160 190 / 0.06), rgb(138 160 190 / 0.16), rgb(138 160 190 / 0.06));
+    background-size: 200% 100%;
+    animation: lane-shimmer 2.4s ease-in-out infinite;
+  }
+  .footer-panel {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Wide layout: the conduit column stays vertical so it reads as a bridge between the chambers. */
+  .conduit-pipe {
+    height: 6.5rem;
+  }
+}
+
+@keyframes conduit-flow-v {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 16px;
+  }
+}
+@keyframes lane-shimmer {
+  0%,
+  100% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes scan-sweep {
+  from {
+    background-position: 0 -20%;
+  }
+  to {
+    background-position: 0 120%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Comparison engine readouts (task 16.3) ---------- */
+@layer components {
+  .engine-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+  .engine-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-ink-faint, #5b6b82);
+  }
+  .engine-dot[data-live="true"] {
+    background: var(--color-emerald-patch);
+    box-shadow: 0 0 8px rgb(16 185 129 / 0.7);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .engine-dot[data-live="true"] {
+      animation: engine-pulse 1.4s ease-in-out infinite;
+    }
+  }
+  @keyframes engine-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .engine-message {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-dim);
+  }
+  .engine-message-error {
+    color: var(--color-crimson);
+  }
+  .side-status {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-dim);
+  }
+  .phase-badge[data-phase="playing"] {
+    border-color: var(--color-emerald-patch);
+    color: var(--color-emerald-patch);
+  }
+  .phase-badge[data-phase="error"],
+  .phase-badge[data-phase="needs-tap"] {
+    border-color: var(--color-crimson);
+    color: var(--color-crimson);
+  }
+  .f1-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-ink-dim);
+  }
+  .f1-badge[data-reproduced="true"] {
+    border: 1px solid var(--color-crimson);
+    background: rgb(239 68 68 / 0.12);
+    color: var(--color-crimson);
+    font-weight: 700;
+  }
+  .patch-indicator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--color-emerald-patch);
+    border-radius: 2px;
+    background: rgb(16 185 129 / 0.1);
+    color: var(--color-emerald-patch);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .before-after {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: rgb(138 160 190 / 0.04);
+  }
+}
+
+/* ---------- Fault_Experiment panel (task 16.5) ---------- */
+@layer components {
+  .exp-panel {
+    position: relative;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-obsidian-panel) 70%, transparent);
+  }
+  .exp-selector {
+    flex-wrap: wrap;
+  }
+  .exp-card {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: var(--color-obsidian-raised);
+  }
+  .exp-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    cursor: pointer;
+  }
+  .exp-disclosure-list {
+    max-height: 14rem;
+    overflow: auto;
+  }
+  /* Single-variable diff: the value before in dim crimson, the value after in emerald. */
+  .diff {
+    display: grid;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .diff-line {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.2rem 0.5rem;
+    border-left: 2px solid transparent;
+    overflow-wrap: anywhere;
+  }
+  .diff-line[data-sign="-"] {
+    color: var(--color-crimson);
+    border-left-color: var(--color-crimson-deep);
+    background: rgb(239 68 68 / 0.07);
+  }
+  .diff-line[data-sign="+"] {
+    color: var(--color-emerald-patch);
+    border-left-color: var(--color-emerald-patch);
+    background: rgb(16 185 129 / 0.1);
+  }
+  .diff-sign {
+    flex: none;
+    width: 0.8rem;
+    font-weight: 700;
+  }
+  .ledger-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+  .ledger-row[data-state="none"] .telemetry,
+  .ledger-row[data-state="unavailable"] .telemetry {
+    color: var(--color-ink-faint);
+  }
+  .exp-status {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-ink-dim);
+  }
+  .exp-status[data-reproduced="true"] {
+    border: 1px solid var(--color-crimson);
+    background: rgb(239 68 68 / 0.12);
+    color: var(--color-crimson);
+    font-weight: 700;
+  }
+  .exp-status[data-has-signature="false"] {
+    border-style: dotted;
+    color: var(--color-ink-faint);
+  }
+}
+
+/* ===== BEGIN task 16.7: disclosure gate and export actions ===== */
+@layer components {
+  .gate {
+    border-color: var(--color-line-strong);
+  }
+  .gate[data-gate-state="confirmed"] {
+    border-color: var(--color-emerald-patch);
+    box-shadow: var(--shadow-glow-emerald);
+  }
+  .gate-select {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: var(--color-obsidian);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+  .gate-confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .gate-confirm:hover {
+    border-color: var(--color-emerald-patch);
+  }
+  .gate-confirm:focus-visible {
+    outline: 2px solid var(--color-cyan-glow);
+    outline-offset: 2px;
+  }
+  .gate-confirm[aria-checked="true"] {
+    border-color: var(--color-emerald-patch);
+    background: rgb(16 185 129 / 0.1);
+    color: var(--color-emerald-patch);
+  }
+  .gate-box {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.1rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .gate-actions .btn-ghost:disabled,
+  .gate-feedback .btn-ghost:disabled {
+    border-color: var(--color-line);
+    color: var(--color-ink-faint);
+    cursor: not-allowed;
+  }
+  .gate-actions .btn-ghost:not(:disabled) {
+    border-color: var(--color-emerald-patch);
+    color: var(--color-emerald-patch);
+  }
+  .gate-feedback {
+    min-height: 1.2rem;
+  }
+  .gate-message {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .gate-message[data-tone="ok"] {
+    color: var(--color-emerald-patch);
+  }
+  .gate-message[data-tone="info"] {
+    color: var(--color-cyan-glow);
+  }
+  .gate-message[data-tone="error"] {
+    color: var(--color-crimson);
+  }
+  .gate-preview {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: var(--color-obsidian);
+    color: var(--color-ink-dim);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    resize: vertical;
+  }
+}
+/* ===== END task 16.7 ===== */
+
+/* ===== BEGIN task 16.6: F2, F4 and F5 experiment views ===== */
+@layer components {
+  .exp-live {
+    padding-top: 1rem;
+    border-top: 1px dashed var(--color-line-strong);
+  }
+  .exp-run-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .exp-run-button {
+    border-color: var(--color-cyan-glow);
+    color: var(--color-cyan-glow);
+  }
+  .exp-run-button:disabled {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink-faint);
+    cursor: not-allowed;
+  }
+  .exp-run-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-dim);
+  }
+  .exp-run-state[data-phase="error"] {
+    color: var(--color-crimson);
+  }
+  .exp-video-slot {
+    min-height: 6rem;
+  }
+  .exp-video-host {
+    display: contents;
+  }
+  .exp-video-host video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #04060a;
+  }
+  /* Tone of the stream: cyan is the public donor, crimson the broken or counter-example output, emerald the patched one. */
+  .exp-video-emerald {
+    border-color: rgb(16 185 129 / 0.6);
+  }
+  .exp-video-crimson {
+    border-color: rgb(239 68 68 / 0.5);
+  }
+  .exp-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+  }
+  .exp-readout-label {
+    font-size: 0.72rem;
+    color: var(--color-ink-dim);
+  }
+  .exp-readout-value {
+    overflow-wrap: anywhere;
+  }
+  .exp-readout[data-state="none"] .exp-readout-value {
+    color: var(--color-ink-faint);
+  }
+  .exp-readout[data-state="hole"] .exp-readout-value {
+    color: var(--color-crimson);
+  }
+  /* A claim label: dashed until a record supports it, crimson once a record does. */
+  .exp-claim {
+    display: inline-block;
+    margin: 0;
+    padding: 0.2rem 0.55rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--color-ink-dim);
+    overflow-wrap: anywhere;
+  }
+  .exp-claim[data-reproduced="true"],
+  .exp-claim[data-outcome="hole-observed"] {
+    border: 1px solid var(--color-crimson);
+    background: rgb(239 68 68 / 0.12);
+    color: var(--color-crimson);
+    font-weight: 700;
+  }
+  .exp-claim[data-outcome="absorbed"],
+  .exp-claim[data-verdict="supported"] {
+    border: 1px solid var(--color-emerald-patch);
+    background: rgb(16 185 129 / 0.1);
+    color: var(--color-emerald-patch);
+    font-weight: 700;
+  }
+  .exp-claim[data-verdict="hypothesis"] {
+    border-style: dotted;
+    color: var(--color-ink-dim);
+  }
+  .exp-compare-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+  }
+  .exp-status[data-comparison="divergent"] {
+    border: 1px solid var(--color-crimson);
+    background: rgb(239 68 68 / 0.12);
+    color: var(--color-crimson);
+    font-weight: 700;
+  }
+  .exp-status[data-comparison="same"] {
+    border: 1px solid var(--color-cyan-glow);
+    color: var(--color-cyan-glow);
+  }
+  .exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+  }
+  .exp-table th,
+  .exp-table td {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--color-line);
+    text-align: left;
+    font-weight: 400;
+  }
+  .exp-table td[data-outcome="hole-observed"] {
+    color: var(--color-crimson);
+    font-weight: 700;
+  }
+  .exp-table td[data-outcome="absorbed"] {
+    color: var(--color-emerald-patch);
+    font-weight: 700;
+  }
+}
+/* ===== END task 16.6 ===== */
