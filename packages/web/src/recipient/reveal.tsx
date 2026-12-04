@@ -71,7 +71,7 @@ function Verdict({ result }: { readonly result: ComparisonResult }) {
     return (
       <div className="rc-verdict" role="status" data-testid="reveal-verdict" data-outcome="divergence" data-layer={first.layer}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="eyebrow" style={{ color: 'var(--color-crimson)' }}>
+          <span className="card-title rc-verdict-title" data-tone="divergence">
             First divergence
           </span>
           <EvidenceTag layer={first.layer} testId="divergence-layer" />
@@ -102,7 +102,7 @@ function Verdict({ result }: { readonly result: ComparisonResult }) {
       data-testid="reveal-verdict"
       data-outcome={result.outcome.kind === 'match' ? 'match' : 'not-measured'}
     >
-      <span className="eyebrow" style={{ color: result.outcome.kind === 'match' ? 'var(--color-emerald-patch)' : 'var(--color-ink-dim)' }}>
+      <span className="card-title rc-verdict-title" data-tone={result.outcome.kind === 'match' ? 'match' : 'none'}>
         {result.outcome.kind === 'match' ? 'Observations match' : 'Nothing to compare'}
       </span>
       <p className="m-0" data-testid="reveal-statement">
@@ -116,7 +116,7 @@ function ReproducedLine({ result }: { readonly result: ComparisonResult }) {
   return (
     <div className="rc-panel" data-testid="reveal-reproduced">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="eyebrow m-0">Reproduced?</h4>
+        <h4 className="card-title">Reproduced?</h4>
         <EvidenceTag layer="player" />
         <EvidenceTag layer="observable" />
       </div>
@@ -132,7 +132,7 @@ function ReproducedLine({ result }: { readonly result: ComparisonResult }) {
         byRuntime.map(({ runtimeVersion, decision }) =>
           decision.reproduced ? (
             <p key={runtimeVersion} className="telemetry m-0" data-testid="reproduced-label" data-reproduced="true" data-runtime={runtimeVersion}>
-              <b style={{ color: 'var(--color-crimson)' }}>REPRODUCED</b> · hls.js {runtimeVersion} · {decision.evidence.length} real{' '}
+              <b className="rc-reproduced">REPRODUCED</b> · hls.js {runtimeVersion} · {decision.evidence.length} real{' '}
               {decision.evidence[0]?.layer ?? 'player'} record{decision.evidence.length === 1 ? '' : 's'}, first at t={ms(decision.evidence[0]?.t ?? 0)}
             </p>
           ) : (
@@ -192,7 +192,7 @@ function LayerCard({ report }: { readonly report: LayerReport }) {
 function SideColumn({ title, m }: { readonly title: string; readonly m: SideMeasurement | null }) {
   return (
     <div className="grid gap-1" data-testid={`measured-${title.toLowerCase()}`}>
-      <span className="eyebrow">{title} run</span>
+      <span className="card-title">{title} run</span>
       {m === null ? (
         <span className="telemetry">no stream</span>
       ) : (
@@ -215,7 +215,7 @@ function PatchDiffCard({ diff, note }: { readonly diff: PatchDiff | null; readon
   return (
     <div className="rc-panel" data-testid="patch-diff">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="eyebrow m-0">Candidate_Patch (single variable)</h4>
+        <h4 className="card-title">Candidate_Patch (single variable)</h4>
         <EvidenceTag layer="structural" />
       </div>
       {diff === null ? (
@@ -243,7 +243,7 @@ function Measured({ result }: { readonly result: RecipientComparison }) {
   return (
     <div className="rc-panel" data-testid="measured-difference" data-kind={difference.kind}>
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="eyebrow m-0">Measured difference between broken and patched runs</h4>
+        <h4 className="card-title">Measured difference between broken and patched runs</h4>
         <EvidenceTag layer="player" />
         <EvidenceTag layer="observable" />
       </div>
@@ -273,7 +273,7 @@ export function RevealPanel({ view }: RevealPanelProps) {
   const source = view.entry?.source ?? 'hash';
   return (
     <section aria-labelledby="reveal-title" className="grid gap-3" data-testid="reveal-panel" data-state={view.state}>
-      <h3 id="reveal-title" className="eyebrow" style={{ color: 'var(--color-cyan-glow)' }}>
+      <h3 id="reveal-title" className="section-title rc-title">
         Sender expectation revealed
       </h3>
       <p className="telemetry m-0" data-testid="reveal-origin">
@@ -289,7 +289,7 @@ export function RevealPanel({ view }: RevealPanelProps) {
           <Verdict result={result.broken} />
           <ReproducedLine result={result.broken} />
           <section className="grid gap-2" aria-label="Expectation next to measurement" data-testid="reveal-layers">
-            <h4 className="eyebrow m-0">Expectation next to measurement (broken stream, {runtimeText(result.runtimeVersion)})</h4>
+            <h4 className="card-title">Expectation next to measurement (broken stream, {runtimeText(result.runtimeVersion)})</h4>
             {result.broken.layers.map((report) => (
               <LayerCard key={report.layer} report={report} />
             ))}

@@ -129,7 +129,7 @@ export function MediaTimeLane(props: { readonly model: LivePlayerModel }) {
             y2={SPARK_H}
           />
         ))}
-        <circle cx={x(last.t)} cy={y(last.mediaTime)} r={2.5} fill="var(--color-ink, #e6edf7)" />
+        <circle cx={x(last.t)} cy={y(last.mediaTime)} r={2.5} fill="var(--color-ink, #f1f5f9)" />
       </svg>
       <p className="cx-readout m-0">
         last {Math.round(model.windowMs / 1000)} s · {model.window.length} frames · y {fmtS(lo)}–{fmtS(hi)} s

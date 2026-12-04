@@ -49,7 +49,7 @@ import { RUNTIME_FILE_NAMES, RUNTIME_VERSIONS, loadRuntimeBundle } from '../runt
 import type { RuntimeNotBundled, RuntimeVersion } from '../runtime/assets';
 import type { FaultSignature } from '../telemetry/signatures';
 import type { TelemetryRecord } from '../telemetry/types';
-import { MARKDOWN_MIME, ZIP_MIME, copyText, downloadBytes } from './dom';
+import { MARKDOWN_MIME, ZIP_MIME, copyText, downloadBytes, navigateToHash } from './dom';
 import { buildIssueInput, describeBrowser } from './issue';
 
 /** Browser effects the actions use. Every field has a real default; tests override them. */
@@ -60,6 +60,8 @@ export interface ExportDeps {
   /** Where the page lives, for the display URL. `null` where there is no page (then only the hash is shown). */
   readonly location: { readonly origin: string; readonly pathname: string } | null;
   readonly userAgent: string | null;
+  /** Moves the page to `#<code>` for the Blind Replay entry. Default: assign `location.hash`. */
+  readonly navigateToHash?: (hash: string) => void;
 }
 
 export function defaultExportDeps(): ExportDeps {
@@ -130,6 +132,50 @@ export async function exportUrlHash(recipe: TimelineRecipe, deps?: Partial<Expor
       const copied = await d.copyText(url ?? hash);
       const base = { code, hash, url, format: encoded.kind } as const;
       return copied ? { kind: 'ok', ...base, copied: true } : { kind: 'copy-failed', ...base, copied: false };
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Blind Replay entry
+
+export type BlindReplayResult =
+  /** The page moved to `hash` (`#<code>`), which the mode router reads as recipient mode. */
+  | { readonly kind: 'ok'; readonly code: string; readonly hash: string; readonly format: 'preset' | 'self-contained' }
+  /** The recipe is too large for a URL (Requirement 15.3). Nothing navigates. Use the Repro_Pack ZIP. */
+  | {
+      readonly kind: 'exceeds-budget';
+      readonly message: string;
+      readonly redirect: 'zip';
+      readonly length: number;
+      readonly budget: number;
+    }
+  | { readonly kind: 'recipe-invalid'; readonly field: string; readonly message: string };
+
+/**
+ * Encodes `recipe` with the Hash_Codec and navigates the page to it, so the recipient view opens in one
+ * click. Only the public recipe code leaves this function: no clipboard, no network.
+ */
+export function enterBlindReplay(recipe: TimelineRecipe, deps?: Partial<ExportDeps>): BlindReplayResult {
+  const d = resolveDeps(deps);
+  const encoded = encodeRecipe(recipe);
+  switch (encoded.kind) {
+    case 'RecipeError':
+      return { kind: 'recipe-invalid', field: encoded.field, message: encoded.message };
+    case 'exceeds-budget':
+      return {
+        kind: 'exceeds-budget',
+        message: 'Too large for a URL — use the Repro Pack ZIP',
+        redirect: 'zip',
+        length: encoded.length,
+        budget: encoded.budget,
+      };
+    case 'preset':
+    case 'self-contained': {
+      const code = encoded.kind === 'preset' ? encoded.code : encoded.hash;
+      const hash = `#${code}`;
+      (d.navigateToHash ?? navigateToHash)(hash);
+      return { kind: 'ok', code, hash, format: encoded.kind };
     }
   }
 }

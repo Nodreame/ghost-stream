@@ -19,18 +19,17 @@
 }
 .cx-field-chip {
   padding: 0.05rem 0.4rem;
-  border: 1px solid rgb(16 185 129 / 0.6);
+  border: 1px solid rgb(45 212 191 / 0.6);
   border-radius: 2px;
-  color: var(--color-emerald-patch, #10b981);
-  background: rgb(16 185 129 / 0.08);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  color: var(--color-bio-teal, #2dd4bf);
+  background: rgb(45 212 191 / 0.08);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.02em;
 }
 .cx-field-chip-blocked {
-  border-color: rgb(239 68 68 / 0.6);
-  color: var(--color-crimson, #ef4444);
-  background: rgb(239 68 68 / 0.06);
+  border-color: rgb(244 63 94 / 0.6);
+  color: var(--color-arterial, #f43f5e);
+  background: rgb(244 63 94 / 0.06);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
@@ -40,16 +39,14 @@
 }
 .cx-source-title {
   margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--fs-meta);
+  font-weight: 600;
 }
 .cx-source[data-source="sample"] .cx-source-title {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .cx-source[data-source="ghost"] .cx-source-title {
-  color: var(--color-cyan-glow, #22d3ee);
+  color: var(--color-bio-teal, #2dd4bf);
 }
 .cx-segments {
   display: grid;
@@ -62,17 +59,16 @@
   display: grid;
   gap: 0.3rem;
   padding: 0.45rem 0.55rem;
-  border: 1px solid var(--color-line, #1a2231);
+  border: 1px solid var(--color-line, #1e2430);
   border-radius: 2px;
-  background: var(--color-obsidian-raised, #0b0f17);
+  background: var(--color-obsidian-raised, #10131a);
 }
 .cx-segment-head {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
-  color: var(--color-ink-dim, #8b98ad);
+  font-size: var(--fs-meta);
+  color: var(--color-ink-dim, #94a3b8);
   font-variant-numeric: tabular-nums;
 }
 .cx-lane {
@@ -86,8 +82,8 @@
   gap: 0.4rem;
 }
 .cx-lane-title {
-  font-size: 0.68rem;
-  color: var(--color-ink-dim, #8b98ad);
+  font-size: var(--fs-meta);
+  color: var(--color-ink-dim, #94a3b8);
 }
 .cx-track {
   position: relative;
@@ -114,7 +110,7 @@
   background: rgb(167 139 250 / 0.7);
 }
 .cx-bar[data-layer="observable"] {
-  background: rgb(244 114 182 / 0.8);
+  background: rgb(232 121 249 / 0.8);
 }
 /* A hole is absence of timeline: crimson hatching, never a solid bar. */
 .cx-hole {
@@ -122,12 +118,12 @@
   top: 0;
   bottom: 0;
   min-width: 2px;
-  border-left: 1px solid var(--color-crimson, #ef4444);
-  border-right: 1px solid var(--color-crimson, #ef4444);
+  border-left: 1px solid var(--color-arterial, #f43f5e);
+  border-right: 1px solid var(--color-arterial, #f43f5e);
   background: repeating-linear-gradient(
     135deg,
-    rgb(239 68 68 / 0.75) 0 3px,
-    rgb(239 68 68 / 0.12) 3px 6px
+    rgb(244 63 94 / 0.75) 0 3px,
+    rgb(244 63 94 / 0.12) 3px 6px
   );
 }
 .cx-hole[data-layer="player"] {
@@ -146,48 +142,45 @@
   top: -2px;
   bottom: -2px;
   width: 2px;
-  background: var(--color-emerald-patch, #10b981);
-  box-shadow: 0 0 8px rgb(16 185 129 / 0.8);
+  background: var(--color-suture, #34d399);
+  box-shadow: 0 0 8px rgb(52 211 153 / 0.8);
 }
 .cx-patch-tick[data-status="pending"] {
-  background: repeating-linear-gradient(180deg, var(--color-emerald-patch, #10b981) 0 3px, transparent 3px 5px);
+  background: repeating-linear-gradient(180deg, var(--color-suture, #34d399) 0 3px, transparent 3px 5px);
   box-shadow: none;
 }
 .cx-readout {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
+  font-size: var(--fs-meta);
   line-height: 1.4;
-  color: var(--color-ink-dim, #8b98ad);
+  color: var(--color-ink-dim, #94a3b8);
   font-variant-numeric: tabular-nums;
 }
 .cx-readout b {
-  color: var(--color-ink, #e6edf7);
+  color: var(--color-ink, #f1f5f9);
   font-weight: 600;
 }
 .cx-crimson {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .cx-emerald {
-  color: var(--color-emerald-patch, #10b981);
+  color: var(--color-suture, #34d399);
 }
 .cx-note {
   margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
-  color: var(--color-ink-dim, #8b98ad);
+  font-size: var(--fs-meta);
+  color: var(--color-ink-dim, #94a3b8);
 }
 .cx-empty {
-  color: var(--color-ev-observable, #f472b6);
+  color: var(--color-ev-observable, #e879f9);
 }
 .cx-badge-unavailable {
   display: inline-block;
   padding: 0.05rem 0.45rem;
-  border: 1px solid var(--color-ev-observable, #f472b6);
+  border: 1px solid var(--color-ev-observable, #e879f9);
   border-radius: 2px;
-  color: var(--color-ev-observable, #f472b6);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
+  color: var(--color-ev-observable, #e879f9);
+  font-size: var(--fs-meta);
 }
 /* Live lanes */
 .cx-players {
@@ -201,16 +194,14 @@
   }
 }
 .cx-player-label {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-meta);
+  font-weight: 600;
 }
 .cx-player[data-player="left"] .cx-player-label {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .cx-player[data-player="right"] .cx-player-label {
-  color: var(--color-cyan-glow, #22d3ee);
+  color: var(--color-bio-teal, #2dd4bf);
 }
 .cx-range {
   position: absolute;
@@ -219,17 +210,17 @@
   border-radius: 1px;
 }
 .cx-player[data-player="left"] .cx-range {
-  background: rgb(239 68 68 / 0.65);
+  background: rgb(244 63 94 / 0.65);
 }
 .cx-player[data-player="right"] .cx-range {
-  background: rgb(34 211 238 / 0.65);
+  background: rgb(45 212 191 / 0.65);
 }
 .cx-cursor {
   position: absolute;
   top: -2px;
   bottom: -2px;
   width: 2px;
-  background: var(--color-ink, #e6edf7);
+  background: var(--color-ink, #f1f5f9);
 }
 .cx-spark {
   display: block;
@@ -240,12 +231,12 @@
 }
 .cx-spark-line {
   fill: none;
-  stroke: var(--color-ev-observable, #f472b6);
+  stroke: var(--color-ev-observable, #e879f9);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 .cx-spark-jump {
-  stroke: var(--color-crimson, #ef4444);
+  stroke: var(--color-arterial, #f43f5e);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }

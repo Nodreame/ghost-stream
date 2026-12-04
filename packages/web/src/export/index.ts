@@ -13,6 +13,7 @@ export type { DisclosureAction, DisclosureGateHandle, DisclosureState } from './
 export {
   defaultExportDeps,
   downloadIssueMarkdown,
+  enterBlindReplay,
   exportIssueMarkdown,
   exportUrlHash,
   exportZip,
@@ -20,6 +21,7 @@ export {
   zipFileName,
 } from './actions';
 export type {
+  BlindReplayResult,
   ExportDeps,
   IssueExportInput,
   IssueResult,
@@ -27,7 +29,7 @@ export type {
   ZipExportInput,
   ZipResult,
 } from './actions';
-export { MARKDOWN_MIME, ZIP_MIME, copyText, downloadBytes } from './dom';
+export { MARKDOWN_MIME, ZIP_MIME, copyText, downloadBytes, navigateToHash } from './dom';
 export type { CopyDeps, DownloadDeps } from './dom';
 export {
   ISSUE_PLAYER_CONFIG,
@@ -48,5 +50,7 @@ export {
   ExportDepsProvider,
   GATE_HINT_CONFIRMED,
   GATE_HINT_UNCONFIRMED,
+  REPLAY_HINT_CONFIRMED,
+  REPLAY_HINT_UNCONFIRMED,
 } from './disclosure-gate-panel';
 export type { DisclosureGateProps } from './disclosure-gate-panel';

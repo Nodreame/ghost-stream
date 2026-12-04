@@ -1,0 +1,277 @@
+/*
+ * Surgical monitors (task 22.2): bundled darkroom posters and the two HUD overlays.
+ * Stack order inside a monitor: video (1) < poster (2) < HUD (3). Chrome paints an opaque grey
+ * placeholder for an empty `<video controls>`, so the poster must sit above the element to be seen
+ * while idle. It is `opacity: 0` whenever frames are playing, so it never covers them. The HUD and
+ * poster never take pointer events. Transitions are explicit properties.
+ */
+.video-slot-hud {
+  isolation: isolate;
+}
+.video-slot-hud > video {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.monitor-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.monitor-poster[data-visible="false"] {
+  opacity: 0;
+}
+/* The status caption lives in the HUD stack so it never collides with the badge. */
+.hud-stack .video-slot-caption {
+  position: static;
+}
+
+/* ---------- Corporate Confidential Broadcast HUD (left) ---------- */
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  font-size: var(--fs-meta);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.hud-stack {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.55rem;
+  right: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: rgb(8 9 12 / 0.82);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.hud-confidential .hud-badge {
+  color: var(--color-arterial);
+}
+.hud-ghost .hud-badge {
+  color: var(--color-bio-teal);
+}
+.hud-rec-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-arterial);
+}
+.hud-meta-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.hud-watermark-text {
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  background: rgb(8 9 12 / 0.78);
+  color: var(--color-ink-dim);
+  letter-spacing: 0.04em;
+}
+.hud-fracture {
+  display: inline-block;
+  align-self: flex-end;
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+  background: var(--color-arterial);
+  color: #08090c;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.hud-frame {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hud-confidential[data-alert="true"] .hud-frame {
+  border-color: var(--color-arterial);
+  box-shadow: inset 0 0 28px rgb(244 63 94 / 0.55);
+}
+.hud-confidential[data-alert="true"] .hud-rec-dot {
+  box-shadow: 0 0 8px var(--color-arterial);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud-rec-dot {
+    animation: hud-rec-blink 1.6s ease-in-out infinite;
+  }
+  .hud-confidential[data-alert="true"] .hud-frame {
+    animation: hud-fracture-pulse 700ms ease-in-out infinite;
+  }
+}
+@keyframes hud-rec-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes hud-fracture-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 14px rgb(244 63 94 / 0.35);
+  }
+  50% {
+    box-shadow: inset 0 0 34px rgb(244 63 94 / 0.8);
+  }
+}
+
+/* ---------- Spectral Ghost Calibration Reticle HUD (right) ---------- */
+.hud-bracket {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--color-bio-teal);
+  opacity: 0.9;
+}
+.hud-bracket[data-corner="tl"] {
+  top: 0.35rem;
+  left: 0.35rem;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.hud-bracket[data-corner="tr"] {
+  top: 0.35rem;
+  right: 0.35rem;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+.hud-bracket[data-corner="bl"] {
+  bottom: 0.35rem;
+  left: 0.35rem;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+.hud-bracket[data-corner="br"] {
+  bottom: 0.35rem;
+  right: 0.35rem;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+.hud-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(45 212 191 / 0.55);
+  border-radius: 9999px;
+  opacity: 0.8;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hud-crosshair::before,
+.hud-crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgb(45 212 191 / 0.7);
+}
+.hud-crosshair::before {
+  left: 50%;
+  top: -7px;
+  bottom: -7px;
+  width: 1px;
+}
+.hud-crosshair::after {
+  top: 50%;
+  left: -7px;
+  right: -7px;
+  height: 1px;
+}
+.hud-ghost[data-playing="true"] .hud-crosshair {
+  opacity: 0.3;
+}
+.hud-ghost .hud-stack {
+  left: 1.3rem;
+  top: 0.6rem;
+}
+
+/* ---------- Compact chambers: the monitor row stays short at 1440x900 ---------- */
+.seal-stamp-compact {
+  padding: 0.1rem 0.4rem;
+  letter-spacing: 0.02em;
+  transform: rotate(-3deg);
+  white-space: nowrap;
+}
+.chamber-crimson .side-status,
+.chamber-cyan .side-status {
+  gap: 0.35rem;
+}
+.chamber-crimson .drop-zone {
+  padding: 0.5rem 0.75rem;
+  gap: 0.5rem;
+}
+.chamber-crimson .drop-zone p {
+  margin: 0;
+}
+
+/* While frames play, dock the live HUD stack in the empty bottom-right quadrant so baked-in frame
+   titles ("CONFIDENTIAL / Q4 BOARD", "GHOST STREAM / DONOR", "SEG 02/04") stay 100% unobstructed. */
+.hud-badge,
+.hud-watermark-text,
+.hud .video-slot-caption {
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hud[data-live="true"] .hud-badge {
+  display: none;
+}
+.hud[data-live="true"] .hud-stack {
+  top: auto;
+  bottom: 0.65rem;
+  left: auto;
+  right: 0.65rem;
+  align-items: flex-end;
+  gap: 0.28rem;
+}
+.hud[data-live="true"] .hud-meta-row {
+  width: auto;
+  justify-content: flex-end;
+}
+.hud[data-live="true"] .hud-watermark-text,
+.hud[data-live="true"] .video-slot-caption {
+  background: rgb(8 9 12 / 0.72);
+}
+.chamber-head {
+  min-height: 2.25rem;
+}
+.chamber-head h2 {
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .chamber-head {
+    flex-wrap: wrap;
+  }
+  .seal-stamp-compact {
+    transform: rotate(-1.5deg);
+  }
+}
+.chamber-crimson .badge-crimson {
+  letter-spacing: 0.02em;
+}

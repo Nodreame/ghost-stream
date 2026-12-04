@@ -109,3 +109,17 @@ export async function copyText(text: string, deps: CopyDeps = browserCopyDeps())
     return false;
   }
 }
+
+/**
+ * Moves the page to `hash` (`#<code>`), so the mode router switches to recipient mode. The `hashchange`
+ * event of a real browser fires on its own after the assignment. An environment that does not fire it
+ * (a test DOM) gets one synthetic event, which the router reads idempotently from `location.hash`.
+ */
+export function navigateToHash(hash: string): void {
+  if (typeof window === 'undefined') return;
+  const previous = window.location.href;
+  window.location.hash = hash;
+  if (typeof HashChangeEvent !== 'undefined') {
+    window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL: previous, newURL: window.location.href }));
+  }
+}

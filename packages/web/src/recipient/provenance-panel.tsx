@@ -23,7 +23,7 @@ export function ProvenancePanel(props: { readonly summary: ProvenanceSummary | n
   return (
     <section aria-labelledby="provenance-title" className="rc-panel" data-testid="provenance-panel" data-overall={summary?.overall ?? 'pending'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="provenance-title" className="eyebrow">
+        <h3 id="provenance-title" className="card-title">
           Media Provenance Report
         </h3>
         <EvidenceTag layer="structural" />

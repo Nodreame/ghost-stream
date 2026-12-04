@@ -89,7 +89,7 @@ export function HeroControlBar(props: HeroControls) {
       data-playback-state={playbackState}
       className="hero-bar"
     >
-      <div className="flex flex-col gap-2">
+      <div className="hero-play">
         <button
           type="button"
           data-testid="play-comparison"
@@ -98,13 +98,15 @@ export function HeroControlBar(props: HeroControls) {
         >
           <span aria-hidden="true">⚡</span> Play Live Fault Comparison
         </button>
-        <p className="telemetry" role="status" aria-live="polite" data-testid="playback-status">
-          {playbackStatusText(playbackState)}
-        </p>
-        <EngineStatusLine />
+        <div className="flex flex-col gap-1">
+          <p className="telemetry m-0" role="status" aria-live="polite" data-testid="playback-status">
+            {playbackStatusText(playbackState)}
+          </p>
+          <EngineStatusLine />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:items-end">
+      <div className="flex flex-col gap-1 sm:items-end">
         <button
           type="button"
           data-testid="patch-toggle"

@@ -14,7 +14,7 @@
   `kiro`, `typescript`, `react`, `vite`, `tailwindcss`, `hls.js`, `iso-bmff`, `fmp4`, `mcp`, `fast-check`, `vitest`, `web-audio-api`, `github-pages`, `python`, `ffmpeg`
 - **"Try it out" Live URL:** `https://nodreame.github.io/ghost-stream/`
 - **Public GitHub Repository URL:** `https://github.com/Nodreame/ghost-stream`
-- **Demo Video URL (YouTube Public, < 3 min):** *(Paste your YouTube Public link here after uploading `ghost-stream-demo.mp4`)*
+- **Demo Video URL (YouTube Public, < 3 min):** *(Paste your YouTube Public link here after uploading `ghost-stream-kiroween-demo.mp4`)*
 
 ---
 
@@ -59,12 +59,13 @@ For Kiroween's **Frankenstein** category, we asked: **What if we could sever the
 Ghost Stream was engineered end-to-end inside **Kiro IDE** using Specs, Steering, Hooks, Property-Based Testing, and MCP:
 
 - **Spec-Driven Engineering (`.kiro/specs/ghost-stream/`):**
-  We authored 24 EARS requirements in `requirements.md`, formalized the dual-timeline ISO-BMFF rewriter, rational timescale math, and type-level privacy boundary in `design.md`, and decomposed implementation into 21 traceable engineering tasks in `tasks.md`.
-- **Architectural Guardrails via Steering (`.kiro/steering/`):**
-  Three persistent steering documents kept every Kiro task aligned:
+  We authored 31 EARS requirements in `requirements.md`, formalized the dual-timeline ISO-BMFF rewriter, rational timescale math, type-level privacy boundary, and Surgical Darkroom visual architecture in 17 sections of `design.md`, and decomposed implementation into 23 traceable engineering tasks in `tasks.md`—including an iterative spec-driven UI overhaul (Requirement 31, Tasks 22–23) that added the **Surgical Suture Bridge**, **4-Vertebrae X-Ray Spine**, and **Live In-Browser Kiro MCP Lab**.
+- **Architectural & Design Guardrails via Steering (`.kiro/steering/`):**
+  Four persistent steering documents kept every Kiro task aligned:
   - `product.md` forbade over-claiming cryptographic zero-knowledge against timing side-channels (enforcing the honest **Media Provenance Report** + **Public Timing Disclosure** model) and enforced the 3-layer evidence hierarchy.
   - `tech.md` locked out `ffmpeg.wasm`, external network fetches, paid APIs, and 32-bit `Number` truncation on 64-bit `tfdt` ticks (`BigInt` end-to-end).
-  - `structure.md` enforced compile-time generator isolation: `graftGhostStream(recipe: TimelineRecipe, donor: DonorPack)` cannot receive `OriginalStreamBundle` or comparator observations—verified by static import boundary tests.
+  - `architecture-invariants.md` enforced compile-time generator isolation: `graftGhostStream(recipe: TimelineRecipe, donor: DonorPack)` cannot receive `OriginalStreamBundle` or comparator observations—verified by static import boundary tests.
+  - `ui-design.md` governed the Surgical Darkroom palette (`#08090C` obsidian, `#F43F5E` arterial fracture, `#2DD4BF` bio-teal donor, `#34D399` emerald suture), zero external web-font requests, WCAG AA contrast, and single-viewport stage hierarchy.
 - **Automated Quality Gates via Kiro Hooks (`.kiro/hooks/`):**
   - `post-core-save-pbt.kiro.hook` triggered core unit + `fast-check` property suites whenever `packages/core/src/**/*.ts` changed.
   - `pre-stop-compliance-gate.kiro.hook` enforced our 5-command verification gate (`pnpm test`, `pnpm test:pbt`, `pnpm build`, `pnpm verify:donors`, `pnpm verify:kiroween`) so compliance never drifted.
@@ -90,7 +91,7 @@ Building against real ISO-BMFF bytes and real `hls.js` MSE pipelines uncovered f
 
 ### Accomplishments that we're proud of
 
-- **1,153 automated tests passing across 4 workspace packages** (`527` in `core` including `35` `fast-check` property tests across P1–P6 at `numRuns >= 100`, `136` in `mcp-server`, `485` in `web`, and `5` determinism script tests).
+- **1,248 automated tests passing across 4 workspace packages** (`527` in `core` including `35` `fast-check` property tests across P1–P6 at `numRuns >= 100`, `136` in `mcp-server`, `580` in `web`, and `5` determinism script tests).
 - **Bit-identical donor determinism (`pnpm verify:donors`):** Rebuilding all synthetic H.264/AAC fMP4 donors twice from scratch produces identical SHA-256 hashes across all 19 generated files (~131 KB total, zero `ffmpeg.wasm` bloat).
 - **True zero-setup live forensic workbench:** One click on `Play Live Fault Comparison` runs two synchronized `hls.js` MSE pipelines entirely in memory (`0 cross-origin requests`), proving identical `[2.00, 3.25)` buffer holes across `90 kHz` confidential and `1 kHz` ghost streams—and proving the single-variable `#EXT-X-DISCONTINUITY` fix live.
 - **Intellectual honesty built into the UX:** Separation of `structural`, `player`, and `observable` evidence, 4-state blind replay to prevent maintainer bias, and explicit Media Provenance vs timing-disclosure boundaries.

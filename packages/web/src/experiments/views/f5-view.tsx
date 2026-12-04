@@ -140,7 +140,7 @@ export function F5View(_props: ExperimentViewProps) {
   return (
     <section className="exp-live grid gap-4" aria-label="F5 live players" data-testid="f5-view" data-phase={run.phase}>
       <header className="grid gap-2">
-        <h3 className="eyebrow m-0">Live players: both pinned runtimes on the same output</h3>
+        <h3 className="card-title">Live players: both pinned runtimes on the same output</h3>
         <p className="m-0 text-xs leading-snug text-ink-dim">
           Six independent players: hls.js 1.7.4 and 1.6.13, each on the +30.0 s case, the +2.00 s case and the F1 control.
           Nothing links the playheads.
@@ -159,7 +159,7 @@ export function F5View(_props: ExperimentViewProps) {
       <div className="grid gap-4 lg:grid-cols-2">
         {RUNTIME_ORDER.map((version) => (
           <section key={version} className="grid content-start gap-3" aria-label={`hls.js ${version}`} data-testid={`f5-runtime-${version}`}>
-            <h4 className="eyebrow m-0">
+            <h4 className="card-title">
               <span className="chip">hls.js {version}</span>
             </h4>
             {CASE_KEYS.map((key) => {
@@ -185,7 +185,7 @@ export function F5View(_props: ExperimentViewProps) {
       </div>
 
       <div className="exp-card grid gap-2" data-testid="f5-pairing">
-        <h4 className="eyebrow m-0">Negative control pairing: F1 and F5</h4>
+        <h4 className="card-title">Negative control pairing: F1 and F5</h4>
         <p className="m-0 text-xs leading-snug text-ink-dim">
           F5 is paired with F1. Both grafts jump forward with no #EXT-X-DISCONTINUITY. The outcomes below are what each
           runtime recorded, not what is expected.
@@ -228,7 +228,7 @@ export function F5View(_props: ExperimentViewProps) {
         data-testid="f5-hypothesis"
         data-verdict={verdict.kind}
       >
-        <h4 className="eyebrow m-0">Threshold claim at +2.00 s: &gt; versus &gt;=</h4>
+        <h4 className="card-title">Threshold claim at +2.00 s: &gt; versus &gt;=</h4>
         <p className="m-0 text-xs leading-snug text-ink-dim" data-testid="f5-hypothesis-claim">
           {HYPOTHESIS_CLAIM}
         </p>
@@ -281,7 +281,7 @@ function RuntimeCaseCard(props: {
   return (
     <article className="exp-card grid content-start gap-2" aria-label={`${CASE_TITLE[caseKey]} on hls.js ${version}`} data-testid={`f5-card-${id}`} data-outcome={props.outcome}>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="eyebrow m-0">{CASE_TITLE[caseKey]}</h5>
+        <h5 className="card-title">{CASE_TITLE[caseKey]}</h5>
         <span className="telemetry" data-testid={`f5-phase-${id}`}>
           {TRIAL_PHASE_TEXT[props.phase ?? 'not-started']}
         </span>

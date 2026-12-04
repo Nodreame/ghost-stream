@@ -2,7 +2,8 @@
  * Comparison engine readouts (task 16.3; Requirements 18.9, 18.11, 18.12, 8.5, 8.6, 21.4).
  *
  *  - `EngineStatusLine`  hero status line: engine phase, runtime, live mediaTime per side.
- *  - `SideStatus`        chamber badge: phase, runtime, mediaTime, F1 label, evidence presence.
+ *  - `SideStatus`        compact chamber row: phase, runtime, mediaTime, F1 label.
+ *  - `SideEvidencePresence` which evidence layers have records for one side.
  *  - `BeforeAfter`       broken-run versus patched-run readout, from player-layer records only.
  *
  * Honesty rules: the F1 label comes from `f1StatusFor`, which uses the gating helper on collector
@@ -100,12 +101,11 @@ export function SideStatus({ side }: { readonly side: SideId }) {
       }),
     [records, playerId, state.runtimeVersion, structurallyPresent],
   );
-  const presence = useMemo(() => evidencePresence(records, playerId), [records, playerId]);
   const mediaTime = latestMediaTime(records, playerId);
 
   return (
-    <div className="side-status" data-testid={`side-status-${side}`} data-phase={state.phase}>
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="side-status side-status-compact" data-testid={`side-status-${side}`} data-phase={state.phase}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="phase-badge" data-phase={state.phase} data-testid={`phase-${side}`}>
           {state.phase === 'playing' ? <span className="engine-dot" data-live="true" aria-hidden="true" /> : null}
           {SIDE_PHASE_TEXT[state.phase]}
@@ -118,8 +118,6 @@ export function SideStatus({ side }: { readonly side: SideId }) {
         <span className="telemetry" data-testid={`side-mediatime-line-${side}`}>
           mediaTime <b data-testid={`side-mediatime-${side}`}>{fmtTime(mediaTime)}</b>
         </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
         <span
           className="f1-badge"
           data-testid={`f1-status-${side}`}
@@ -132,22 +130,6 @@ export function SideStatus({ side }: { readonly side: SideId }) {
           ? f1.layers.map((layer) => <EvidenceTag key={layer} layer={layer} testId={`f1-evidence-${side}-${layer}`} />)
           : null}
       </div>
-      <p className="telemetry m-0 flex flex-wrap items-center gap-x-3 gap-y-1" data-testid={`evidence-presence-${side}`}>
-        <span>
-          <EvidenceTag layer="structural" /> analysis
-        </span>
-        <span data-testid={`presence-player-${side}`} data-count={presence.player}>
-          <EvidenceTag layer="player" /> {presence.player === 0 ? 'none recorded' : `${presence.player} recorded`}
-        </span>
-        <span data-testid={`presence-observable-${side}`} data-count={presence.observable}>
-          <EvidenceTag layer="observable" />{' '}
-          {presence.observableUnavailable
-            ? 'unavailable'
-            : presence.observable === 0
-              ? 'none recorded'
-              : `${presence.observable} recorded`}
-        </span>
-      </p>
       {state.message !== null ? (
         <p
           className={state.phase === 'error' ? 'engine-message engine-message-error m-0' : 'engine-message m-0'}
@@ -163,6 +145,34 @@ export function SideStatus({ side }: { readonly side: SideId }) {
         </button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Which evidence layers have records for one side (from the collector). Rendered in the readouts
+ * row below the live spine, so the compact `SideStatus` under each monitor stays short.
+ */
+export function SideEvidencePresence({ side }: { readonly side: SideId }) {
+  const records = useTelemetryRecords();
+  const playerId = PLAYER_ID[side];
+  const presence = useMemo(() => evidencePresence(records, playerId), [records, playerId]);
+  return (
+    <p className="telemetry m-0 flex flex-wrap items-center gap-x-3 gap-y-1" data-testid={`evidence-presence-${side}`}>
+      <span>
+        <EvidenceTag layer="structural" /> analysis
+      </span>
+      <span data-testid={`presence-player-${side}`} data-count={presence.player}>
+        <EvidenceTag layer="player" /> {presence.player === 0 ? 'none recorded' : `${presence.player} recorded`}
+      </span>
+      <span data-testid={`presence-observable-${side}`} data-count={presence.observable}>
+        <EvidenceTag layer="observable" />{' '}
+        {presence.observableUnavailable
+          ? 'unavailable'
+          : presence.observable === 0
+            ? 'none recorded'
+            : `${presence.observable} recorded`}
+      </span>
+    </p>
   );
 }
 
@@ -189,7 +199,7 @@ export function BeforeAfter() {
   return (
     <div className="before-after" data-testid="before-after">
       <div className="flex items-center justify-between gap-2">
-        <span className="eyebrow">Before / after</span>
+        <span className="card-title">Before and after</span>
         <EvidenceTag layer="player" />
       </div>
       <p className="telemetry m-0" data-testid="before-after-broken" data-has-hole={broken !== null && broken.holes.length > 0}>

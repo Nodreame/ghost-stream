@@ -1,47 +1,78 @@
 @import "tailwindcss";
 
 /*
- * Obsidian Forensic Stream Surgery: theme tokens.
- * System font stacks only. No web-font downloads, so the page makes zero outbound requests
- * (Requirements 19.6, 20.1).
+ * Surgical Darkroom: theme tokens (Requirements 31.1, 31.2, 20.1, 30.4).
+ * System font stacks only. No web-font downloads, so the page makes zero outbound requests.
+ *
+ * Palette roles:
+ *   bio-teal  Ghost Donor identity, stitched spine, focus.
+ *   arterial  Quarantined confidential source, severed fields, fractures and holes only.
+ *   suture    Applied single-variable patches and zero-egress confirmation only.
+ * Text pairs are checked against WCAG AA (>= 4.5:1) on obsidian and on the specimen tray.
  */
 @theme {
-  /* Canvas */
-  --color-obsidian: #07090e;
-  --color-obsidian-raised: #0b0f17;
-  --color-obsidian-panel: #0f1520;
+  /* Canvas, trays and hairlines */
+  --color-obsidian: #08090c;
+  --color-obsidian-raised: #10131a;
+  --color-obsidian-panel: #10131a;
+  --color-line: #1e2430;
+  --color-line-strong: #334155;
 
-  /* Lines and text */
-  --color-line: #1a2231;
-  --color-line-strong: #2a3649;
-  --color-ink: #e6edf7;
-  --color-ink-dim: #8b98ad;
-  --color-ink-faint: #566174;
+  /* Text */
+  --color-ink: #f1f5f9;
+  --color-ink-dim: #94a3b8;
+  --color-ink-faint: #8796ab;
 
-  /* Quarantine (left chamber), surgical donor (right chamber), patch indicators */
-  --color-crimson: #ef4444;
-  --color-crimson-deep: #7f1d1d;
-  --color-cyan-glow: #22d3ee;
-  --color-cyan-deep: #0e7490;
-  --color-emerald-patch: #10b981;
-  --color-emerald-deep: #065f46;
+  /* Brand roles */
+  --color-bio-teal: #2dd4bf;
+  --color-bio-teal-deep: #0f766e;
+  --color-arterial: #f43f5e;
+  --color-arterial-deep: #881337;
+  --color-suture: #34d399;
+  --color-suture-deep: #065f46;
 
-  /* Evidence layers: structural (amber), player (violet), observable (pink). Distinct from the
-     crimson / cyan / emerald roles above. */
+  /* Old token names keep working and point at the new roles. */
+  --color-crimson: var(--color-arterial);
+  --color-crimson-deep: var(--color-arterial-deep);
+  --color-cyan-glow: var(--color-bio-teal);
+  --color-cyan-deep: var(--color-bio-teal-deep);
+  --color-emerald-patch: var(--color-suture);
+  --color-emerald-deep: var(--color-suture-deep);
+
+  /* Evidence layers: structural (amber), player (violet), observable (fuchsia). Distinct from the
+     arterial / bio-teal / suture roles above. */
   --color-ev-structural: #fbbf24;
   --color-ev-player: #a78bfa;
-  --color-ev-observable: #f472b6;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ev-observable: #e879f9;
 
-  --shadow-glow-cyan: 0 0 0 1px rgb(34 211 238 / 0.35), 0 0 24px rgb(34 211 238 / 0.22), inset 0 0 32px rgb(34 211 238 / 0.06);
-  --shadow-glow-crimson: 0 0 0 1px rgb(239 68 68 / 0.4), 0 0 20px rgb(239 68 68 / 0.15), inset 0 0 32px rgb(239 68 68 / 0.05);
-  --shadow-glow-emerald: 0 0 0 1px rgb(16 185 129 / 0.4), 0 0 18px rgb(16 185 129 / 0.2);
+  /* Two system stacks only. Mono is for M3U8 diffs, tfdt tables, SHA-256 hashes, and MCP JSON. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Three-step scale below the hero h1: 20px section, 15px body, 13px compact metadata. Tailwind's
+     text-xs / text-sm / text-lg map onto it so no utility falls below 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.3;
+
+  --shadow-glow-teal: 0 0 0 1px rgb(45 212 191 / 0.35), 0 0 22px rgb(45 212 191 / 0.16);
+  --shadow-glow-arterial: 0 0 0 1px rgb(244 63 94 / 0.4), 0 0 20px rgb(244 63 94 / 0.14);
+  --shadow-glow-suture: 0 0 0 1px rgb(52 211 153 / 0.4), 0 0 18px rgb(52 211 153 / 0.18);
 }
 
 :root {
   color-scheme: dark;
-  --grid-size: 32px;
+  --fs-h2: 1.25rem;
+  --fs-body: 0.9375rem;
+  --fs-meta: 0.8125rem;
+  --ease-surgical: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 200ms;
 }
 
 html,
@@ -55,83 +86,51 @@ body {
   background-color: var(--color-obsidian);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+code,
+kbd,
+samp,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 ::selection {
-  background: rgb(34 211 238 / 0.28);
+  background: rgb(45 212 191 / 0.28);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-cyan-glow);
+  outline: 2px solid var(--color-bio-teal);
   outline-offset: 2px;
 }
 
 @layer components {
-  /* Subtle blueprint grid. CSS gradients only. */
-  .grid-bg {
+  /* Clean atmospheric canvas: obsidian with a subtle top-edge radial light. No grid, no scanlines. */
+  .canvas-bg {
     background-color: var(--color-obsidian);
     background-image:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgb(34 211 238 / 0.05), transparent 70%),
-      linear-gradient(to right, rgb(138 160 190 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(138 160 190 / 0.05) 1px, transparent 1px),
-      linear-gradient(to right, rgb(138 160 190 / 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(138 160 190 / 0.025) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      var(--grid-size) var(--grid-size),
-      var(--grid-size) var(--grid-size),
-      calc(var(--grid-size) / 4) calc(var(--grid-size) / 4),
-      calc(var(--grid-size) / 4) calc(var(--grid-size) / 4);
+      radial-gradient(ellipse 60% 360px at 72% 0%, rgb(45 212 191 / 0.07), transparent 70%),
+      radial-gradient(ellipse 45% 300px at 18% 0%, rgb(244 63 94 / 0.04), transparent 70%);
+    background-repeat: no-repeat;
   }
 
-  /* CRT-style scanline overlay. Decorative, never intercepts input. */
-  .scanlines {
-    position: relative;
-    isolation: isolate;
-  }
-  .scanlines::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgb(255 255 255 / 0.028) 0,
-      rgb(255 255 255 / 0.028) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    mix-blend-mode: overlay;
-  }
-  /* A slow sweep band, only when the user has not asked for reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    .scanlines::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: linear-gradient(to bottom, transparent 0%, rgb(34 211 238 / 0.05) 50%, transparent 100%);
-      background-size: 100% 18%;
-      background-repeat: no-repeat;
-      animation: scan-sweep 9s linear infinite;
-    }
-  }
-
-  /* Left chamber: quarantined original, crimson borders and corner brackets. */
+  /* Left chamber: quarantined original, arterial borders and corner brackets. */
   .chamber-crimson {
     position: relative;
-    color: var(--color-crimson);
-    border: 1px solid rgb(239 68 68 / 0.45);
+    color: var(--color-arterial);
+    border: 1px solid rgb(244 63 94 / 0.4);
     border-radius: 2px;
     background:
-      linear-gradient(180deg, rgb(239 68 68 / 0.06), transparent 40%),
+      linear-gradient(180deg, rgb(244 63 94 / 0.05), transparent 40%),
       var(--color-obsidian-raised);
-    box-shadow: var(--shadow-glow-crimson);
+    box-shadow: var(--shadow-glow-arterial);
   }
   .chamber-crimson::before,
   .chamber-crimson::after,
@@ -161,22 +160,16 @@ body {
     border-bottom-width: 2px;
   }
 
-  /* Right chamber: surgical donor, cyan glow. */
+  /* Right chamber: Ghost Donor, bio-teal. */
   .chamber-cyan {
     position: relative;
-    color: var(--color-cyan-glow);
-    border: 1px solid rgb(34 211 238 / 0.45);
+    color: var(--color-bio-teal);
+    border: 1px solid rgb(45 212 191 / 0.4);
     border-radius: 2px;
     background:
-      linear-gradient(180deg, rgb(34 211 238 / 0.07), transparent 40%),
+      linear-gradient(180deg, rgb(45 212 191 / 0.06), transparent 40%),
       var(--color-obsidian-raised);
-    box-shadow: var(--shadow-glow-cyan);
-  }
-
-  /* Reusable cyan glow for any element. */
-  .glow-cyan {
-    box-shadow: var(--shadow-glow-cyan);
-    text-shadow: 0 0 12px rgb(34 211 238 / 0.55);
+    box-shadow: var(--shadow-glow-teal);
   }
 
   /* Emerald marker for applied single-variable patches. */
@@ -184,19 +177,17 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--color-emerald-patch);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--color-suture);
+    font-size: var(--fs-meta);
+    letter-spacing: 0.02em;
   }
   .patch-indicator::before {
     content: "";
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 9999px;
-    background: var(--color-emerald-patch);
-    box-shadow: var(--shadow-glow-emerald);
+    background: var(--color-suture);
+    box-shadow: var(--shadow-glow-suture);
   }
 
   /* Rotated CONFIDENTIAL stamp. */
@@ -204,27 +195,23 @@ body {
     display: inline-block;
     padding: 0.2rem 0.65rem;
     transform: rotate(-6deg);
-    color: var(--color-crimson);
+    color: var(--color-arterial);
     border: 2px solid currentColor;
     border-radius: 3px;
-    outline: 1px solid rgb(239 68 68 / 0.5);
+    outline: 1px solid rgb(244 63 94 / 0.5);
     outline-offset: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    opacity: 0.88;
-    mix-blend-mode: screen;
+    opacity: 0.92;
     user-select: none;
   }
 
-  /* Monospace telemetry readout. */
+  /* Compact metadata readout: 13px sans with tabular figures. */
   .telemetry {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: var(--fs-meta);
     line-height: 1.5;
-    letter-spacing: 0.02em;
     color: var(--color-ink-dim);
     font-variant-numeric: tabular-nums;
   }
@@ -234,13 +221,26 @@ body {
     font-weight: 600;
   }
 
-  /* Small uppercase mono label used for chamber headings and evidence-layer tags. */
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #7c899f;
+  /* Sentence-case headings: Section h2 (20px SemiBold), card title (15px), field label (13px). */
+  .section-title {
+    margin: 0;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .card-title {
+    margin: 0;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+  .field-label {
+    font-size: var(--fs-meta);
+    line-height: 1.4;
+    color: var(--color-ink-dim);
   }
 }
 
@@ -254,70 +254,72 @@ body {
     padding: 0.5rem 0.9rem;
     background: var(--color-obsidian-panel);
     color: var(--color-ink);
-    border: 1px solid var(--color-cyan-glow);
+    border: 1px solid var(--color-bio-teal);
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: var(--fs-meta);
   }
   .skip-link:focus {
     top: 0.75rem;
   }
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .header-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem 1rem;
+  }
   .wordmark {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
+    font-size: var(--fs-h2);
     font-weight: 700;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
   }
   .wordmark span {
-    color: var(--color-cyan-glow);
-    text-shadow: 0 0 14px rgb(34 211 238 / 0.5);
+    color: var(--color-bio-teal);
   }
   .mode-badge {
-    padding: 0.15rem 0.55rem;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .mode-badge[data-mode="recipient"] {
-    color: var(--color-cyan-glow);
-    border-color: rgb(34 211 238 / 0.5);
+    color: var(--color-bio-teal);
   }
   .value-sentence {
-    margin: 1.5rem 0 0;
-    max-width: 60rem;
-    font-size: clamp(1.45rem, 3.2vw, 2.35rem);
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
     font-weight: 600;
-    line-height: 1.18;
-    letter-spacing: -0.015em;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
     text-wrap: balance;
   }
   .hl-crimson {
-    color: var(--color-crimson);
-    text-shadow: 0 0 22px rgb(239 68 68 / 0.35);
+    color: var(--color-arterial);
   }
   .hl-cyan {
-    color: var(--color-cyan-glow);
-    text-shadow: 0 0 22px rgb(34 211 238 / 0.4);
+    color: var(--color-bio-teal);
   }
 
   /* ---------- Hero control bar ---------- */
   .hero-bar {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 1.5rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--color-line-strong);
+    gap: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
     border-radius: 2px;
-    background: linear-gradient(90deg, rgb(239 68 68 / 0.06), transparent 35%, transparent 65%, rgb(34 211 238 / 0.07)), var(--color-obsidian-raised);
+    background: linear-gradient(90deg, rgb(244 63 94 / 0.07), transparent 35%, transparent 65%, rgb(45 212 191 / 0.08)), var(--color-obsidian-raised);
   }
   @media (min-width: 640px) {
     .hero-bar {
@@ -326,28 +328,44 @@ body {
       justify-content: space-between;
     }
   }
+  .hero-play {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
   .btn-hero {
     display: inline-flex;
+    width: 100%;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    padding: 1rem 2rem;
+    padding: 0.6rem 1.5rem;
     border: 2px solid transparent;
     border-radius: 3px;
     background:
       linear-gradient(var(--color-obsidian), var(--color-obsidian)) padding-box,
-      linear-gradient(90deg, var(--color-crimson), var(--color-cyan-glow)) border-box;
+      linear-gradient(90deg, var(--color-arterial), var(--color-bio-teal)) border-box;
     color: var(--color-ink);
-    font-size: 1.15rem;
+    font-size: 1.125rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: -8px 0 28px rgb(239 68 68 / 0.22), 8px 0 28px rgb(34 211 238 / 0.28);
-    transition: transform 120ms ease, box-shadow 160ms ease;
+    box-shadow: -8px 0 28px rgb(244 63 94 / 0.2), 8px 0 28px rgb(45 212 191 / 0.24);
+    transition: transform var(--dur-fast) var(--ease-surgical), box-shadow var(--dur-base) var(--ease-surgical);
+  }
+  @media (min-width: 640px) {
+    .hero-play {
+      flex-wrap: nowrap;
+    }
+    .btn-hero {
+      width: auto;
+    }
   }
   .btn-hero:hover {
     transform: translateY(-1px);
-    box-shadow: -10px 0 36px rgb(239 68 68 / 0.32), 10px 0 36px rgb(34 211 238 / 0.42);
+    box-shadow: -10px 0 34px rgb(244 63 94 / 0.3), 10px 0 34px rgb(45 212 191 / 0.38);
   }
   .btn-hero:active {
     transform: translateY(0);
@@ -360,23 +378,23 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.8rem;
-    padding: 0.55rem 0.9rem 0.55rem 0.7rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.6rem;
     border: 1px solid var(--color-line-strong);
     border-radius: 3px;
     background: var(--color-obsidian);
     color: inherit;
     cursor: pointer;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    transition: border-color var(--dur-fast) var(--ease-surgical), box-shadow var(--dur-base) var(--ease-surgical);
   }
   .patch-toggle:hover {
-    border-color: rgb(16 185 129 / 0.6);
+    border-color: rgb(52 211 153 / 0.6);
   }
   .patch-toggle[aria-pressed="true"] {
-    border-color: var(--color-emerald-patch);
-    box-shadow: var(--shadow-glow-emerald);
+    border-color: var(--color-suture);
+    box-shadow: var(--shadow-glow-suture);
   }
   .patch-toggle:focus-visible {
-    outline-color: var(--color-emerald-patch);
+    outline-color: var(--color-suture);
   }
   .patch-toggle-track {
     position: relative;
@@ -386,7 +404,7 @@ body {
     border: 1px solid var(--color-line-strong);
     border-radius: 9999px;
     background: var(--color-obsidian-panel);
-    transition: background 160ms ease, border-color 160ms ease;
+    transition: background-color var(--dur-fast) var(--ease-surgical), border-color var(--dur-fast) var(--ease-surgical);
   }
   .patch-toggle-thumb {
     position: absolute;
@@ -396,28 +414,27 @@ body {
     height: 1rem;
     border-radius: 9999px;
     background: var(--color-ink-dim);
-    transition: transform 160ms ease, background 160ms ease;
+    transition: transform var(--dur-fast) var(--ease-surgical), background-color var(--dur-fast) var(--ease-surgical), box-shadow var(--dur-fast) var(--ease-surgical);
   }
   .patch-toggle[aria-pressed="true"] .patch-toggle-track {
-    background: var(--color-emerald-deep);
-    border-color: var(--color-emerald-patch);
+    background: var(--color-suture-deep);
+    border-color: var(--color-suture);
   }
   .patch-toggle[aria-pressed="true"] .patch-toggle-thumb {
     transform: translateX(1.2rem);
-    background: var(--color-emerald-patch);
-    box-shadow: 0 0 10px rgb(16 185 129 / 0.8);
+    background: var(--color-suture);
+    box-shadow: 0 0 10px rgb(52 211 153 / 0.8);
   }
   .patch-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     padding: 0.2rem 0.55rem;
-    border: 1px solid rgb(16 185 129 / 0.45);
+    border: 1px solid rgb(52 211 153 / 0.45);
     border-radius: 2px;
-    background: rgb(16 185 129 / 0.08);
-    color: var(--color-emerald-patch);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    background: rgb(52 211 153 / 0.08);
+    color: var(--color-suture);
+    font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
   }
 
@@ -431,15 +448,13 @@ body {
     border-radius: 2px;
     background: transparent;
     color: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
+    font-size: var(--fs-meta);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition: border-color var(--dur-fast) var(--ease-surgical), color var(--dur-fast) var(--ease-surgical);
   }
   .btn-ghost:hover {
-    border-color: var(--color-cyan-glow);
-    color: var(--color-cyan-glow);
+    border-color: var(--color-bio-teal);
+    color: var(--color-bio-teal);
   }
   .segmented {
     display: inline-flex;
@@ -453,8 +468,7 @@ body {
     border: 0;
     background: transparent;
     color: var(--color-ink-dim);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
@@ -465,9 +479,9 @@ body {
     color: var(--color-ink);
   }
   .segmented-option[aria-checked="true"] {
-    background: rgb(34 211 238 / 0.14);
-    color: var(--color-cyan-glow);
-    box-shadow: inset 0 -2px 0 var(--color-cyan-glow);
+    background: rgb(45 212 191 / 0.14);
+    color: var(--color-bio-teal);
+    box-shadow: inset 0 -2px 0 var(--color-bio-teal);
   }
   .segmented-option:focus-visible {
     outline-offset: -3px;
@@ -487,25 +501,25 @@ body {
     border-radius: 9999px;
   }
   .xo-counter-ok {
-    border-color: rgb(16 185 129 / 0.45);
+    border-color: rgb(52 211 153 / 0.45);
   }
   .xo-counter-ok .xo-dot {
-    background: var(--color-emerald-patch);
-    box-shadow: var(--shadow-glow-emerald);
+    background: var(--color-suture);
+    box-shadow: var(--shadow-glow-suture);
   }
   .xo-counter-ok b {
-    color: var(--color-emerald-patch);
+    color: var(--color-suture);
   }
   .xo-counter-alert {
-    border-color: var(--color-crimson);
-    background: rgb(239 68 68 / 0.12);
-    box-shadow: var(--shadow-glow-crimson);
+    border-color: var(--color-arterial);
+    background: rgb(244 63 94 / 0.12);
+    box-shadow: var(--shadow-glow-arterial);
   }
   .xo-counter-alert .xo-dot {
-    background: var(--color-crimson);
+    background: var(--color-arterial);
   }
   .xo-counter-alert b {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
 
   /* ---------- Evidence tags and chips ---------- */
@@ -518,9 +532,8 @@ body {
     border-radius: 2px;
     background: color-mix(in srgb, var(--ev) 12%, transparent);
     color: var(--ev);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
+    font-size: var(--fs-meta);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .ev-tag[data-layer="structural"] {
@@ -539,14 +552,13 @@ body {
     border-radius: 2px;
     background: rgb(138 160 190 / 0.06);
     color: var(--color-ink-dim);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
   }
   .chip-cyan {
-    border-color: rgb(34 211 238 / 0.5);
-    background: rgb(34 211 238 / 0.1);
-    color: var(--color-cyan-glow);
+    border-color: rgb(45 212 191 / 0.5);
+    background: rgb(45 212 191 / 0.1);
+    color: var(--color-bio-teal);
   }
   .badge-crimson,
   .badge-cyan {
@@ -556,28 +568,27 @@ body {
     padding: 0.2rem 0.55rem;
     border: 1px solid currentColor;
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
+    font-size: var(--fs-meta);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .badge-crimson {
-    color: var(--color-crimson);
-    background: rgb(239 68 68 / 0.1);
+    color: var(--color-arterial);
+    background: rgb(244 63 94 / 0.1);
   }
   .badge-cyan {
-    color: var(--color-cyan-glow);
-    background: rgb(34 211 238 / 0.1);
-    text-shadow: 0 0 10px rgb(34 211 238 / 0.45);
+    color: var(--color-bio-teal);
+    background: rgb(45 212 191 / 0.1);
+    text-shadow: 0 0 10px rgb(45 212 191 / 0.45);
   }
 
   /* ---------- Chambers ---------- */
   /* Hazard-tape strips on the crimson chamber's top and bottom edges. */
   .hazard-corners {
     background-image:
-      repeating-linear-gradient(-45deg, var(--color-crimson) 0 6px, transparent 6px 12px),
-      repeating-linear-gradient(-45deg, var(--color-crimson) 0 6px, transparent 6px 12px),
-      linear-gradient(180deg, rgb(239 68 68 / 0.06), transparent 40%);
+      repeating-linear-gradient(-45deg, var(--color-arterial) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(-45deg, var(--color-arterial) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, rgb(244 63 94 / 0.06), transparent 40%);
     background-size: 56px 4px, 56px 4px, 100% 100%;
     background-position: 0 0, 100% 100%, 0 0;
     background-repeat: no-repeat;
@@ -599,20 +610,20 @@ body {
     background: #04060a;
   }
   .video-slot-crimson {
-    border-color: rgb(239 68 68 / 0.5);
+    border-color: rgb(244 63 94 / 0.5);
   }
   .video-slot-cyan {
-    border-color: rgb(34 211 238 / 0.5);
+    border-color: rgb(45 212 191 / 0.5);
   }
   .video-slot-caption {
     position: absolute;
     left: 0.5rem;
     top: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-ink-dim);
+    font-size: var(--fs-meta);
+    padding: 0.1rem 0.4rem;
+    border-radius: 2px;
+    background: rgb(8 9 12 / 0.78);
+    color: var(--color-ink);
     pointer-events: none;
   }
   .drop-zone {
@@ -620,21 +631,21 @@ body {
     align-items: center;
     gap: 0.8rem;
     padding: 0.8rem 1rem;
-    border: 1px dashed rgb(239 68 68 / 0.5);
+    border: 1px dashed rgb(244 63 94 / 0.5);
     border-radius: 2px;
-    color: var(--color-crimson);
-    background: rgb(239 68 68 / 0.04);
+    color: var(--color-arterial);
+    background: rgb(244 63 94 / 0.04);
   }
   .conduit-panel,
   .lanes-panel {
     position: relative;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-line);
     border-radius: 2px;
     background: color-mix(in srgb, var(--color-obsidian-panel) 70%, transparent);
   }
   .conduit-panel[data-patched="true"] {
-    border-color: rgb(16 185 129 / 0.6);
-    box-shadow: var(--shadow-glow-emerald);
+    border-color: rgb(52 211 153 / 0.6);
+    box-shadow: var(--shadow-glow-suture);
   }
 
   /* ---------- Conduit flow (vertical on narrow screens, horizontal-in-column on wide) ---------- */
@@ -648,31 +659,30 @@ body {
     padding: 0.15rem 0.6rem;
     border: 1px solid currentColor;
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.16em;
+    font-size: var(--fs-meta);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .conduit-port-crimson {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
   .conduit-port-cyan {
-    color: var(--color-cyan-glow);
+    color: var(--color-bio-teal);
   }
   .conduit-pipe {
     position: relative;
     width: 0.5rem;
     height: 5.5rem;
-    border: 1px solid rgb(16 185 129 / 0.55);
+    border: 1px solid rgb(45 212 191 / 0.55);
     border-radius: 9999px;
-    background: rgb(16 185 129 / 0.08);
+    background: rgb(45 212 191 / 0.08);
     overflow: visible;
   }
   .conduit-flow {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: repeating-linear-gradient(to bottom, var(--color-emerald-patch) 0 6px, transparent 6px 16px);
+    background: repeating-linear-gradient(to bottom, var(--color-bio-teal) 0 6px, transparent 6px 16px);
     background-size: 100% 16px;
     opacity: 0.85;
     animation: conduit-flow-v 1.2s linear infinite;
@@ -685,10 +695,10 @@ body {
     padding: 2px;
     border-radius: 9999px;
     background: var(--color-obsidian);
-    color: var(--color-emerald-patch);
+    color: var(--color-bio-teal);
   }
   .conduit-panel[data-patched="true"] .conduit-pipe {
-    box-shadow: var(--shadow-glow-emerald);
+    box-shadow: var(--shadow-glow-suture);
   }
 
   /* ---------- Live lanes ---------- */
@@ -743,15 +753,6 @@ body {
   }
 }
 
-@keyframes scan-sweep {
-  from {
-    background-position: 0 -20%;
-  }
-  to {
-    background-position: 0 120%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -776,11 +777,11 @@ body {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 9999px;
-    background: var(--color-ink-faint, #5b6b82);
+    background: var(--color-ink-faint, #8796ab);
   }
   .engine-dot[data-live="true"] {
-    background: var(--color-emerald-patch);
-    box-shadow: 0 0 8px rgb(16 185 129 / 0.7);
+    background: var(--color-bio-teal);
+    box-shadow: 0 0 8px rgb(45 212 191 / 0.7);
   }
   @media (prefers-reduced-motion: no-preference) {
     .engine-dot[data-live="true"] {
@@ -793,12 +794,11 @@ body {
     }
   }
   .engine-message {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .engine-message-error {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
   .side-status {
     display: grid;
@@ -811,34 +811,32 @@ body {
     padding: 0.15rem 0.5rem;
     border: 1px solid var(--color-line-strong);
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
+    font-size: var(--fs-meta);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-ink-dim);
   }
   .phase-badge[data-phase="playing"] {
-    border-color: var(--color-emerald-patch);
-    color: var(--color-emerald-patch);
+    border-color: var(--color-bio-teal);
+    color: var(--color-bio-teal);
   }
   .phase-badge[data-phase="error"],
   .phase-badge[data-phase="needs-tap"] {
-    border-color: var(--color-crimson);
-    color: var(--color-crimson);
+    border-color: var(--color-arterial);
+    color: var(--color-arterial);
   }
   .f1-badge {
     display: inline-block;
     padding: 0.15rem 0.5rem;
     border: 1px dashed var(--color-line-strong);
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .f1-badge[data-reproduced="true"] {
-    border: 1px solid var(--color-crimson);
-    background: rgb(239 68 68 / 0.12);
-    color: var(--color-crimson);
+    border: 1px solid var(--color-arterial);
+    background: rgb(244 63 94 / 0.12);
+    color: var(--color-arterial);
     font-weight: 700;
   }
   .patch-indicator {
@@ -848,12 +846,11 @@ body {
     gap: 0.5rem;
     margin: 0;
     padding: 0.35rem 0.6rem;
-    border: 1px solid var(--color-emerald-patch);
+    border: 1px solid var(--color-suture);
     border-radius: 2px;
-    background: rgb(16 185 129 / 0.1);
-    color: var(--color-emerald-patch);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    background: rgb(52 211 153 / 0.1);
+    color: var(--color-suture);
+    font-size: var(--fs-meta);
   }
   .before-after {
     display: grid;
@@ -869,7 +866,7 @@ body {
 @layer components {
   .exp-panel {
     position: relative;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-line);
     border-radius: 2px;
     background: color-mix(in srgb, var(--color-obsidian-panel) 70%, transparent);
   }
@@ -897,7 +894,7 @@ body {
     display: grid;
     gap: 2px;
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
   }
   .diff-line {
@@ -909,14 +906,14 @@ body {
     overflow-wrap: anywhere;
   }
   .diff-line[data-sign="-"] {
-    color: var(--color-crimson);
-    border-left-color: var(--color-crimson-deep);
-    background: rgb(239 68 68 / 0.07);
+    color: var(--color-arterial);
+    border-left-color: var(--color-arterial-deep);
+    background: rgb(244 63 94 / 0.07);
   }
   .diff-line[data-sign="+"] {
-    color: var(--color-emerald-patch);
-    border-left-color: var(--color-emerald-patch);
-    background: rgb(16 185 129 / 0.1);
+    color: var(--color-suture);
+    border-left-color: var(--color-suture);
+    background: rgb(52 211 153 / 0.1);
   }
   .diff-sign {
     flex: none;
@@ -938,14 +935,13 @@ body {
     padding: 0.15rem 0.5rem;
     border: 1px dashed var(--color-line-strong);
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .exp-status[data-reproduced="true"] {
-    border: 1px solid var(--color-crimson);
-    background: rgb(239 68 68 / 0.12);
-    color: var(--color-crimson);
+    border: 1px solid var(--color-arterial);
+    background: rgb(244 63 94 / 0.12);
+    color: var(--color-arterial);
     font-weight: 700;
   }
   .exp-status[data-has-signature="false"] {
@@ -957,11 +953,11 @@ body {
 /* ===== BEGIN task 16.7: disclosure gate and export actions ===== */
 @layer components {
   .gate {
-    border-color: var(--color-line-strong);
+    border-color: var(--color-line);
   }
   .gate[data-gate-state="confirmed"] {
-    border-color: var(--color-emerald-patch);
-    box-shadow: var(--shadow-glow-emerald);
+    border-color: var(--color-bio-teal);
+    box-shadow: var(--shadow-glow-teal);
   }
   .gate-select {
     padding: 0.25rem 0.5rem;
@@ -969,8 +965,7 @@ body {
     border-radius: 2px;
     background: var(--color-obsidian);
     color: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: var(--fs-meta);
   }
   .gate-confirm {
     display: flex;
@@ -982,24 +977,23 @@ body {
     border-radius: 2px;
     background: transparent;
     color: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: var(--fs-meta);
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease;
+    transition: border-color var(--dur-fast) var(--ease-surgical), background-color var(--dur-fast) var(--ease-surgical);
   }
   .gate-confirm:hover {
-    border-color: var(--color-emerald-patch);
+    border-color: var(--color-bio-teal);
   }
   .gate-confirm:focus-visible {
-    outline: 2px solid var(--color-cyan-glow);
+    outline: 2px solid var(--color-bio-teal);
     outline-offset: 2px;
   }
   .gate-confirm[aria-checked="true"] {
-    border-color: var(--color-emerald-patch);
-    background: rgb(16 185 129 / 0.1);
-    color: var(--color-emerald-patch);
+    border-color: var(--color-bio-teal);
+    background: rgb(45 212 191 / 0.1);
+    color: var(--color-bio-teal);
   }
   .gate-box {
     display: inline-flex;
@@ -1011,7 +1005,7 @@ body {
     margin-top: 0.1rem;
     border: 1px solid currentColor;
     border-radius: 2px;
-    font-size: 0.75rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
   }
   .gate-actions {
@@ -1026,26 +1020,65 @@ body {
     cursor: not-allowed;
   }
   .gate-actions .btn-ghost:not(:disabled) {
-    border-color: var(--color-emerald-patch);
-    color: var(--color-emerald-patch);
+    border-color: var(--color-bio-teal);
+    color: var(--color-bio-teal);
+  }
+  /* Blind Replay entry: the primary bio-teal action, set apart from the three export buttons. */
+  .gate-replay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .gate-enter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--color-bio-teal);
+    border-radius: 3px;
+    background: var(--color-bio-teal);
+    color: var(--color-obsidian);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      transform var(--dur-fast) var(--ease-surgical),
+      box-shadow var(--dur-base) var(--ease-surgical),
+      background-color var(--dur-fast) var(--ease-surgical),
+      border-color var(--dur-fast) var(--ease-surgical);
+  }
+  .gate-enter:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-glow-teal);
+  }
+  .gate-enter:disabled {
+    background: transparent;
+    border-color: var(--color-line-strong);
+    color: var(--color-ink-faint);
+    cursor: not-allowed;
+  }
+  .gate-replay .telemetry {
+    flex: 1 1 18rem;
   }
   .gate-feedback {
     min-height: 1.2rem;
   }
   .gate-message {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--fs-meta);
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
   .gate-message[data-tone="ok"] {
-    color: var(--color-emerald-patch);
+    color: var(--color-bio-teal);
   }
   .gate-message[data-tone="info"] {
-    color: var(--color-cyan-glow);
+    color: var(--color-bio-teal);
   }
   .gate-message[data-tone="error"] {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
   .gate-preview {
     display: block;
@@ -1056,7 +1089,7 @@ body {
     background: var(--color-obsidian);
     color: var(--color-ink-dim);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     resize: vertical;
   }
 }
@@ -1075,8 +1108,8 @@ body {
     gap: 0.6rem 1rem;
   }
   .exp-run-button {
-    border-color: var(--color-cyan-glow);
-    color: var(--color-cyan-glow);
+    border-color: var(--color-bio-teal);
+    color: var(--color-bio-teal);
   }
   .exp-run-button:disabled {
     border-color: var(--color-line-strong);
@@ -1087,14 +1120,11 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .exp-run-state[data-phase="error"] {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
   .exp-video-slot {
     min-height: 6rem;
@@ -1111,10 +1141,10 @@ body {
   }
   /* Tone of the stream: cyan is the public donor, crimson the broken or counter-example output, emerald the patched one. */
   .exp-video-emerald {
-    border-color: rgb(16 185 129 / 0.6);
+    border-color: rgb(52 211 153 / 0.6);
   }
   .exp-video-crimson {
-    border-color: rgb(239 68 68 / 0.5);
+    border-color: rgb(244 63 94 / 0.5);
   }
   .exp-readout {
     display: flex;
@@ -1123,7 +1153,7 @@ body {
     gap: 0.25rem 0.6rem;
   }
   .exp-readout-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
   }
   .exp-readout-value {
@@ -1133,7 +1163,7 @@ body {
     color: var(--color-ink-faint);
   }
   .exp-readout[data-state="hole"] .exp-readout-value {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
   }
   /* A claim label: dashed until a record supports it, crimson once a record does. */
   .exp-claim {
@@ -1142,23 +1172,22 @@ body {
     padding: 0.2rem 0.55rem;
     border: 1px dashed var(--color-line-strong);
     border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: var(--fs-meta);
     color: var(--color-ink-dim);
     overflow-wrap: anywhere;
   }
   .exp-claim[data-reproduced="true"],
   .exp-claim[data-outcome="hole-observed"] {
-    border: 1px solid var(--color-crimson);
-    background: rgb(239 68 68 / 0.12);
-    color: var(--color-crimson);
+    border: 1px solid var(--color-arterial);
+    background: rgb(244 63 94 / 0.12);
+    color: var(--color-arterial);
     font-weight: 700;
   }
   .exp-claim[data-outcome="absorbed"],
   .exp-claim[data-verdict="supported"] {
-    border: 1px solid var(--color-emerald-patch);
-    background: rgb(16 185 129 / 0.1);
-    color: var(--color-emerald-patch);
+    border: 1px solid var(--color-bio-teal);
+    background: rgb(45 212 191 / 0.1);
+    color: var(--color-bio-teal);
     font-weight: 700;
   }
   .exp-claim[data-verdict="hypothesis"] {
@@ -1172,19 +1201,19 @@ body {
     gap: 0.4rem 0.8rem;
   }
   .exp-status[data-comparison="divergent"] {
-    border: 1px solid var(--color-crimson);
-    background: rgb(239 68 68 / 0.12);
-    color: var(--color-crimson);
+    border: 1px solid var(--color-arterial);
+    background: rgb(244 63 94 / 0.12);
+    color: var(--color-arterial);
     font-weight: 700;
   }
   .exp-status[data-comparison="same"] {
-    border: 1px solid var(--color-cyan-glow);
-    color: var(--color-cyan-glow);
+    border: 1px solid var(--color-bio-teal);
+    color: var(--color-bio-teal);
   }
   .exp-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
   }
   .exp-table th,
   .exp-table td {
@@ -1194,12 +1223,24 @@ body {
     font-weight: 400;
   }
   .exp-table td[data-outcome="hole-observed"] {
-    color: var(--color-crimson);
+    color: var(--color-arterial);
     font-weight: 700;
   }
   .exp-table td[data-outcome="absorbed"] {
-    color: var(--color-emerald-patch);
+    color: var(--color-bio-teal);
     font-weight: 700;
   }
 }
 /* ===== END task 16.6 ===== */
+
+/* ===== task 22.1: scenario toolbar ===== */
+@layer components {
+  .exp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+}

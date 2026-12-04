@@ -1,6 +1,8 @@
 /**
- * Live lanes region (task 16.4; Requirements 18.4, 21.2). Four lanes, each shown for both
- * players (left = CONFIDENTIAL sample, right = Ghost Donor):
+ * Live lanes region (tasks 16.4, 22.3; Requirements 18.4, 21.2, 31.6). A full-width 4-Vertebrae
+ * X-Ray Timeline Spine (`XraySpine`) sits above the fold. The detailed four lanes live in the
+ * collapsed `live-lanes-drawer`. Each lane is shown for both players (left = CONFIDENTIAL sample,
+ * right = Ghost Donor):
  *
  *   Playlist expected          structural   cumulative EXTINF boundaries
  *   Container sampled          structural   tfdt starts and structural holes
@@ -15,6 +17,8 @@ import { useMemo } from 'react';
 import { EvidenceTag } from './evidence-legend';
 import { SAMPLE_LABEL } from '../app-data';
 import { BufferedLane, MediaTimeLane, TelemetryReadout } from '../conduit/live-parts';
+import { XraySpine } from '../conduit/xray-spine';
+import { useWorkbench } from './store';
 import { fmtS } from '../conduit/format';
 import { useConduitModels, usePrefersReducedMotion } from '../conduit/hooks';
 import { LANE_TITLES } from '../conduit/model';
@@ -67,6 +71,7 @@ export function LiveLanes() {
   const models = useConduitModels();
   const records = useTelemetryRecords();
   const reduced = usePrefersReducedMotion();
+  const patchApplied = useWorkbench((s) => s.patchApplied);
   const live = useMemo(
     () => PLAYERS.map((p) => ({ ...p, model: buildLivePlayerModel(records, p.id) })),
     [records],
@@ -86,16 +91,28 @@ export function LiveLanes() {
       aria-labelledby="live-lanes-title"
       data-testid="live-lanes"
       data-reduced-motion={reduced}
-      className="lanes-panel p-5"
+      className="lanes-panel p-3"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="live-lanes-title" className="eyebrow">
-          Live lanes
-        </h2>
-        <span className="telemetry" data-testid="live-lanes-state" data-observing={observing}>
-          {observing ? 'observing playback' : 'awaiting playback'}
-        </span>
-      </div>
+      <XraySpine
+        model={models.ghost}
+        patched={patchApplied}
+        axisEndS={axisEndS}
+        players={live.map((p) => p.model)}
+        reduced={reduced}
+        heading={
+          <div className="flex items-center gap-3">
+            <h2 id="live-lanes-title" className="section-title">
+              Live lanes
+            </h2>
+            <span className="telemetry" data-testid="live-lanes-state" data-observing={observing}>
+              {observing ? 'observing playback' : 'awaiting playback'}
+            </span>
+          </div>
+        }
+      />
+      <details className="inspector-drawer" data-testid="live-lanes-drawer">
+        <summary>Inspect lane readouts</summary>
+        <div className="inspector-body">
       <ol className="m-0 mt-3 grid list-none gap-2 p-0">
         {lanes.map((lane) => (
           <li key={lane.id} className="lane" data-testid={`lane-${lane.id}`} data-layer={lane.layer}>
@@ -136,6 +153,8 @@ export function LiveLanes() {
           </div>
         ))}
       </div>
+        </div>
+      </details>
     </section>
   );
 }

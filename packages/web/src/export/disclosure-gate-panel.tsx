@@ -2,14 +2,17 @@
  * Disclosure gate and export actions (task 16.7; Requirements 18.5, 18.6, 18.10, 15.3, 16.11, 16.12,
  * 17.1, 17.2).
  *
- * One confirm control for the Public_Timing_Disclosure and the three export actions:
+ * One confirm control for the Public_Timing_Disclosure and four actions:
  *
+ *   Enter Recipient Blind Replay  `enterBlindReplay` (task 22.4): encodes the recipe and moves the page
+ *                                 to its hash, so the recipient view opens in one click
  *   Copy URL hash                 `exportUrlHash`
  *   Download Repro Pack (.zip)    `exportZip`
  *   Copy GitHub Issue Markdown    `exportIssueMarkdown`
  *
- * The three buttons are disabled while the disclosure is unconfirmed, and enabled after the user
- * confirms. Nothing else reads the gate: the experiment panel (which mounts this component through
+ * All four buttons are disabled while the disclosure is unconfirmed, and enabled after the user
+ * confirms. The Blind Replay click reads only `confirmed` from the gate. A recipe too large for a URL
+ * shows the redirect to the ZIP and does not navigate. Nothing else reads the gate: the experiment panel (which mounts this component through
  * `DisclosureGateSlot`), the hero controls, the conduit and the evidence views never see its state.
  * The disclosure list itself stays in the experiment panel, viewable without confirming.
  *
@@ -26,13 +29,16 @@ import { getExperiment, getExperimentModel, isExperimentModelError } from '../ex
 import type { CaseModel, FaultId } from '../experiments';
 import { useTelemetry } from '../telemetry/react';
 import { useInitialState } from '../ui/use-initial-state';
-import { downloadIssueMarkdown, exportIssueMarkdown, exportUrlHash, exportZip } from './actions';
-import type { ExportDeps, IssueResult, UrlHashResult, ZipResult } from './actions';
+import { downloadIssueMarkdown, enterBlindReplay, exportIssueMarkdown, exportUrlHash, exportZip } from './actions';
+import type { BlindReplayResult, ExportDeps, IssueResult, UrlHashResult, ZipResult } from './actions';
 import { useDisclosureGate } from './disclosure-gate';
 
 export const GATE_HINT_UNCONFIRMED = 'Confirm the public timing disclosure to enable exports';
 export const GATE_HINT_CONFIRMED = 'Public timing disclosure confirmed. Exports are enabled.';
 export const EXCEEDS_BUDGET_HINT = 'Too large for a URL — use the Repro Pack ZIP';
+export const REPLAY_HINT_UNCONFIRMED = 'Confirm the public timing disclosure to open the recipient view';
+export const REPLAY_HINT_CONFIRMED =
+  'Opens the recipient view with this recipe only. The sender expectation stays sealed until both replays finish.';
 
 // ---------------------------------------------------------------------------------------------
 // Dependency injection: the browser effects of the export actions.
@@ -51,7 +57,7 @@ type Tone = 'ok' | 'info' | 'error';
 export interface Feedback {
   /** Disclosure and confirmation the result belongs to. A result of any other one is never shown. */
   readonly key: string;
-  readonly action: 'url' | 'zip' | 'issue';
+  readonly action: 'url' | 'zip' | 'issue' | 'replay';
   /** The typed result kind, for example `ok`, `exceeds-budget`, `runtime-not-bundled`. */
   readonly code: string;
   readonly tone: Tone;
@@ -77,6 +83,17 @@ export function urlFeedback(key: string, r: UrlHashResult): Feedback {
       return { key, action: 'url', code: r.kind, tone: 'info', message: EXCEEDS_BUDGET_HINT };
     case 'recipe-invalid':
       return { key, action: 'url', code: r.kind, tone: 'error', message: `The recipe is invalid (${r.field}): ${r.message}` };
+  }
+}
+
+export function replayFeedback(key: string, r: BlindReplayResult): Feedback | null {
+  switch (r.kind) {
+    case 'ok':
+      return null;
+    case 'exceeds-budget':
+      return { key, action: 'replay', code: r.kind, tone: 'info', message: EXCEEDS_BUDGET_HINT };
+    case 'recipe-invalid':
+      return { key, action: 'replay', code: r.kind, tone: 'error', message: `The recipe is invalid (${r.field}): ${r.message}` };
   }
 }
 
@@ -149,6 +166,7 @@ export function DisclosureGate({ faultId }: DisclosureGateProps) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   const hintId = useId();
+  const replayHintId = useId();
   const caseLabelId = useId();
 
   if (initial.status !== 'ready' || active === undefined) return null;
@@ -211,6 +229,13 @@ export function DisclosureGate({ faultId }: DisclosureGateProps) {
     }
   };
 
+  const enterReplay = (): void => {
+    // The gate is read here for `confirmed` and nothing else. The recipe is the active case's public recipe.
+    if (!gate.confirmed || busy !== null) return;
+    const result = enterBlindReplay(active.recipe, injected);
+    setFeedback(replayFeedback(gateKey, result));
+  };
+
   const shown = gate.confirmed && feedback !== null && feedback.key === gateKey ? feedback : null;
   const disabled = !gate.confirmed || busy !== null;
   const disclosureCount = active.disclosure.length;
@@ -232,7 +257,7 @@ export function DisclosureGate({ faultId }: DisclosureGateProps) {
       data-case={active.caseId}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="eyebrow m-0">Export</h3>
+        <h3 className="card-title">Export</h3>
         <span className="telemetry" data-testid="gate-state-label">
           {gate.confirmed ? 'disclosure confirmed' : 'disclosure not confirmed'}
         </span>
@@ -278,6 +303,22 @@ export function DisclosureGate({ faultId }: DisclosureGateProps) {
       <p id={hintId} className="telemetry m-0 mt-2" data-testid="export-hint">
         {gate.confirmed ? GATE_HINT_CONFIRMED : GATE_HINT_UNCONFIRMED}
       </p>
+
+      <div className="gate-replay mt-3" data-testid="blind-replay-entry">
+        <button
+          type="button"
+          className="gate-enter"
+          data-testid="enter-blind-replay"
+          disabled={disabled}
+          aria-describedby={replayHintId}
+          onClick={enterReplay}
+        >
+          Enter Recipient Blind Replay
+        </button>
+        <p id={replayHintId} className="telemetry m-0" data-testid="blind-replay-hint">
+          {gate.confirmed ? REPLAY_HINT_CONFIRMED : REPLAY_HINT_UNCONFIRMED}
+        </p>
+      </div>
 
       <div className="gate-actions mt-3" role="group" aria-label="Export actions">
         <button
@@ -341,7 +382,7 @@ export function DisclosureGate({ faultId }: DisclosureGateProps) {
       {shown !== null && shown.markdown !== undefined ? (
         <details open className="mt-3" data-testid="issue-preview">
           <summary className="exp-summary">
-            <span className="eyebrow">Issue Markdown preview</span>
+            <span className="card-title">Issue Markdown preview</span>
           </summary>
           <textarea
             readOnly

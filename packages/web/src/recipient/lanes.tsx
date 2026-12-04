@@ -61,7 +61,7 @@ export function ReplayLanes() {
   const models = useMemo(() => SIDES.map((s) => ({ ...s, model: buildLivePlayerModel(records, s.playerId) })), [records]);
   return (
     <section aria-labelledby="recipient-lanes-title" className="rc-panel" data-testid="recipient-lanes">
-      <h3 id="recipient-lanes-title" className="eyebrow">
+      <h3 id="recipient-lanes-title" className="card-title">
         Live readouts
       </h3>
       <div className="cx-players mt-2">

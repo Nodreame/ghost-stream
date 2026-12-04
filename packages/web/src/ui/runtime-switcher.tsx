@@ -11,8 +11,10 @@ import type { RuntimeVersion } from './store';
 export interface RuntimeSwitcherProps {
   /** Locks the choice (for example once the recipient's expectation is revealed). Default: usable. */
   readonly disabled?: boolean;
+  /** Draws the group in bio-teal, to point at it from a nearby callout (F5, the version boundary). */
+  readonly highlight?: boolean;
 }
-export function RuntimeSwitcher({ disabled = false }: RuntimeSwitcherProps = {}) {
+export function RuntimeSwitcher({ disabled = false, highlight = false }: RuntimeSwitcherProps = {}) {
   const store = useWorkbenchStore();
   const selected = useWorkbench((s) => s.runtime);
   const refs = useRef(new Map<RuntimeVersion, HTMLButtonElement>());
@@ -37,8 +39,8 @@ export function RuntimeSwitcher({ disabled = false }: RuntimeSwitcherProps = {})
   };
 
   return (
-    <div className="flex flex-col gap-1" data-testid="runtime-switcher" data-disabled={disabled ? 'true' : undefined}>
-      <span id="runtime-switcher-label" className="eyebrow">
+    <div className="flex flex-col gap-1" data-testid="runtime-switcher" data-disabled={disabled ? 'true' : undefined} data-highlight={highlight ? 'true' : undefined}>
+      <span id="runtime-switcher-label" className="field-label">
         hls.js runtime
       </span>
       <div role="radiogroup" aria-labelledby="runtime-switcher-label" className="segmented">

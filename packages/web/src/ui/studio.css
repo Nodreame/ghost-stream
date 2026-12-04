@@ -1,0 +1,206 @@
+/*
+ * Studio tabs and the Chimera and Kiro MCP Lab (task 22.4; Requirements 31.7, 31.8).
+ * Palette roles: bio-teal marks the selected tab, active organs and the F5 callout. Arterial crimson and
+ * suture emerald stay reserved for fractures and applied patches. Transitions list their properties
+ * (160ms to 220ms, cubic-bezier(0.22, 1, 0.36, 1)) and switch off under prefers-reduced-motion.
+ */
+/* Inactive panels stay mounted. An author `display` on a panel must never undo the hidden attribute. */
+[role="tabpanel"][hidden] {
+  display: none;
+}
+
+/* ---------- Studio tab strip ---------- */
+.studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.studio-tab {
+  margin-bottom: -1px;
+  padding: 0.65rem 1.1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-ink-dim);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-tab:hover {
+  color: var(--color-ink);
+}
+.studio-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-bio-teal);
+  background: rgb(45 212 191 / 0.08);
+  color: var(--color-ink);
+}
+.studio-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- F5 version-boundary callout ---------- */
+.exp-callout {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgb(45 212 191 / 0.45);
+  border-left-width: 3px;
+  border-radius: 2px;
+  background: rgb(45 212 191 / 0.07);
+  color: var(--color-ink);
+  font-size: var(--fs-body);
+}
+.exp-toolbar [data-testid="runtime-switcher"][data-highlight="true"] .segmented {
+  border-color: var(--color-bio-teal);
+  box-shadow: var(--shadow-glow-teal);
+}
+
+/* ---------- Provenance tab: donor manifest verification ---------- */
+.prov-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+.prov-table th,
+.prov-table td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.prov-table th {
+  color: var(--color-ink-dim);
+  font-weight: 600;
+}
+.prov-hash {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--color-ink-dim);
+  overflow-wrap: anywhere;
+}
+.prov-match[data-match="true"] {
+  color: var(--color-bio-teal);
+  font-weight: 600;
+}
+.prov-match[data-match="false"] {
+  color: var(--color-arterial);
+  font-weight: 600;
+}
+
+/* ---------- Chimera and Kiro MCP Lab ---------- */
+.lab-top {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .lab-top {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.lab-plate {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  background: var(--color-obsidian);
+}
+.lab-plate-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+.lab-organ {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-line-strong);
+  border-radius: 2px;
+  background: var(--color-obsidian-raised);
+  transition:
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-organ[data-active="true"] {
+  border-color: rgb(45 212 191 / 0.55);
+  border-left-color: var(--color-bio-teal);
+  background: rgb(45 212 191 / 0.07);
+  box-shadow: var(--shadow-glow-teal);
+}
+.lab-organ-index {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  color: var(--color-ink-dim);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-organ[data-active="true"] .lab-organ-index {
+  border-color: var(--color-bio-teal);
+  color: var(--color-bio-teal);
+}
+.lab-organ-state {
+  color: var(--color-ink-dim);
+}
+.lab-organ[data-active="true"] .lab-organ-state {
+  color: var(--color-bio-teal);
+}
+.lab-request {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--color-bio-teal);
+  overflow-wrap: anywhere;
+}
+.lab-code {
+  max-height: 26rem;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  background: var(--color-obsidian);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.lab-code-config {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.lab-pbt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-tab,
+  .lab-organ,
+  .lab-organ-index {
+    transition: none;
+  }
+}

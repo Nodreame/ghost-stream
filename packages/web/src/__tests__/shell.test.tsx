@@ -12,8 +12,7 @@ import type { PerformanceSource } from '../telemetry';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const SENTENCE =
-  'Strip confidential video & URLs — transplant only the broken HLS timeline skeleton onto a public blue-slate donor.';
+const SENTENCE = 'Reproduce confidential video bugs on a safe Ghost body without exposing a single frame.';
 
 /** A loader that never settles, so most tests render the shell in its first-render state. */
 const pendingLoader: InitialStateLoader = () => new Promise(() => undefined);
@@ -91,13 +90,39 @@ afterEach(async () => {
 });
 
 describe('hero', () => {
-  it('shows the exact one-sentence value proposition in the header', async () => {
+  it('shows the exact one-sentence value proposition below the compact header', async () => {
     const { container } = await mount();
     const h1 = must(container, 'value-sentence');
     expect(h1.tagName).toBe('H1');
     expect(h1.textContent).toBe(SENTENCE);
     expect(VALUE_SENTENCE).toBe(SENTENCE);
-    expect(h1.closest('header')).not.toBeNull();
+    expect(h1.textContent).not.toContain('\u2014');
+    expect(h1.closest('header')).toBeNull();
+    expect(must(container, 'hero-band').contains(h1)).toBe(true);
+  });
+
+  it('keeps the header to one row: wordmark, mode status, Open Repro Pack, and the egress readout', async () => {
+    const { container } = await mount();
+    const header = must(container, 'app-header');
+    expect(header.tagName).toBe('HEADER');
+    const wordmark = must(container, 'wordmark');
+    expect(header.contains(wordmark)).toBe(true);
+    expect(wordmark.textContent).toBe('Ghost Stream');
+    for (const id of ['mode-badge', 'open-pack', 'cross-origin-counter']) {
+      expect(header.contains(must(container, id))).toBe(true);
+    }
+    expect(header.querySelector('h1, h2, h3')).toBeNull();
+    expect(header.querySelector('[data-testid="runtime-switcher"]')).toBeNull();
+    expect(header.querySelector('[role="radiogroup"]')).toBeNull();
+    expect(header.querySelector('[data-testid^="runtime-"]')).toBeNull();
+  });
+
+  it('has no uppercase eyebrow kickers anywhere in the workbench', async () => {
+    const { container } = await mount();
+    expect(container.querySelector('.eyebrow')).toBeNull();
+    for (const h of Array.from(container.querySelectorAll('h2'))) {
+      expect(h.textContent).not.toBe(h.textContent?.toUpperCase());
+    }
   });
 
   it('renders an enabled Play button at first render with no prerequisite', async () => {
@@ -195,6 +220,25 @@ describe('layout', () => {
     for (const lane of ['expected', 'sampled', 'buffered', 'presented']) must(container, `lane-${lane}`);
   });
 
+  it('keeps the suture bridge and the X-ray spine above the fold and the detail drawers closed', async () => {
+    const { container } = await mount();
+    must(container, 'surgical-suture-svg');
+    must(container, 'xray-spine');
+    for (const id of ['conduit-inspector-drawer', 'live-lanes-drawer']) {
+      const drawer = must(container, id) as HTMLDetailsElement;
+      expect(drawer.tagName).toBe('DETAILS');
+      expect(drawer.open).toBe(false);
+    }
+    expect(must(container, 'conduit-inspector-drawer').contains(must(container, 'conduit-lanes-state'))).toBe(true);
+    expect(must(container, 'live-lanes-drawer').contains(must(container, 'lane-presented'))).toBe(true);
+    // The spine sits directly below the three-column stage, before the readouts and the studio.
+    const stage = must(container, 'chamber-right');
+    const spine = must(container, 'live-lanes');
+    expect(stage.compareDocumentPosition(spine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(spine.compareDocumentPosition(must(container, 'stage-readouts')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(must(container, 'chamber-left-readouts').contains(must(container, 'drop-zone'))).toBe(true);
+  });
+
   it('footer carries the evidence legend and the provenance wording', async () => {
     const { container } = await mount();
     for (const layer of ['structural', 'player', 'observable']) must(container, `legend-tag-${layer}`);
@@ -222,6 +266,14 @@ describe('layout', () => {
 });
 
 describe('runtime switcher', () => {
+  it('lives in the experiment panel toolbar, not the header', async () => {
+    const { container } = await mount();
+    const switcher = must(container, 'runtime-switcher');
+    expect(switcher.closest('header')).toBeNull();
+    expect(must(container, 'experiment-toolbar').contains(switcher)).toBe(true);
+    expect(must(container, 'experiment-panel').contains(switcher)).toBe(true);
+  });
+
   it('is a radiogroup with 1.7.4 selected by default and toggles state', async () => {
     const { container, store } = await mount();
     const group = container.querySelector('[role="radiogroup"]');

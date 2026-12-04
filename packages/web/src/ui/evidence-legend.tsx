@@ -33,7 +33,7 @@ export function EvidenceTag({ layer, testId }: { readonly layer: EvidenceLayer; 
 export function EvidenceLegend() {
   return (
     <section aria-label="Evidence layers" data-testid="evidence-legend" className="flex flex-col gap-2">
-      <h2 className="eyebrow">Three evidence layers</h2>
+      <h2 className="section-title">Three evidence layers</h2>
       <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
         {ORDER.map((layer) => (
           <li key={layer} className="flex flex-col gap-1">

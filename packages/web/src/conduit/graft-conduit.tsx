@@ -1,7 +1,9 @@
 /**
  * GraftConduit: the center chamber content (task 16.4; Requirements 18.1, 18.4, 21.2).
  *
- * Per source (the quarantined sample, the Ghost Donor stream) and per segment, three lanes:
+ * Above the fold: the inline Frankenstein Surgical Suture Bridge SVG (`SutureBridge`, structural
+ * illustration, task 22.3). Inside the collapsed `conduit-inspector-drawer`, per source (the
+ * quarantined sample, the Ghost Donor stream) and per segment, three lanes:
  *
  *   Playlist expected  (structural)  cumulative `EXTINF`
  *   Container sampled  (structural)  `tfdt` + sum of sample durations, holes hatched in crimson
@@ -16,6 +18,7 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { EvidenceTag } from '../ui/evidence-legend';
+import { useWorkbench } from '../ui/store';
 import { SAMPLE_LABEL } from '../app-data';
 import { LEFT_PLAYER_ID, RIGHT_PLAYER_ID, useTelemetryRecords } from '../telemetry/react';
 import { fmtRange, fmtS } from './format';
@@ -24,6 +27,7 @@ import { LANE_TITLES } from './model';
 import type { ConduitModel, ConduitSegment } from './model';
 import { NO_OBSERVATION_TEXT, buildPresentedLane } from './presented';
 import type { PresentedLane } from './presented';
+import { SutureBridge } from './suture-bridge';
 import './conduit.css';
 
 /** What may cross the conduit: allowlisted timeline skeleton fields only. */
@@ -39,7 +43,7 @@ const span = (start: number, end: number, axisEndS: number): CSSProperties => ({
   width: `${Math.max(0, pct(end, axisEndS) - pct(start, axisEndS))}%`,
 });
 
-export function GraftConduit() {
+export function GraftConduit({ recipeLine }: { readonly recipeLine?: string } = {}) {
   const models = useConduitModels();
   const records = useTelemetryRecords();
   const reduced = usePrefersReducedMotion();
@@ -52,78 +56,84 @@ export function GraftConduit() {
     () => (models.ghost === null ? null : buildPresentedLane(models.ghost, records, RIGHT_PLAYER_ID)),
     [models.ghost, records],
   );
+  const patchApplied = useWorkbench((s) => s.patchApplied);
+  const sampleTimescale = primaryTimescale(models.sample);
+  const donorTimescale = primaryTimescale(models.ghost);
   return (
     <div className="cx-root" data-testid="graft-conduit" data-reduced-motion={reduced} data-status={models.status}>
-      <div className="conduit" aria-hidden="true" data-testid="conduit-flow">
-        <span className="conduit-port conduit-port-crimson">original</span>
-        <span className="conduit-pipe">
-          <span className="conduit-flow" />
-        </span>
-        <span className="conduit-port conduit-port-cyan">donor</span>
+      <div className="suture-frame" data-testid="conduit-flow">
+        <SutureBridge patched={patchApplied} sampleTimescale={sampleTimescale} donorTimescale={donorTimescale} />
       </div>
-      <div className="grid gap-3 text-xs">
-        <div>
-          <p className="eyebrow" style={{ color: 'var(--color-emerald-patch)' }}>
-            Crosses the conduit
-          </p>
-          <ul className="cx-pipe-fields mt-1" data-testid="conduit-crosses">
-            {CROSSING_FIELDS.map((item) => (
-              <li key={item} className="cx-field-chip">
-                + {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="eyebrow" style={{ color: 'var(--color-crimson)' }}>
-            Blocked
-          </p>
-          <ul className="cx-pipe-fields mt-1" data-testid="conduit-blocked">
-            {BLOCKED_FIELDS.map((item) => (
-              <li key={item} className="cx-field-chip cx-field-chip-blocked">
-                × {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* The allowlist and blocklist stay readable by assistive tech and tests; the SVG draws them. */}
+      <div className="sr-only">
+        <ul data-testid="conduit-crosses">
+          {CROSSING_FIELDS.map((item) => (
+            <li key={item}>+ {item}</li>
+          ))}
+        </ul>
+        <ul data-testid="conduit-blocked">
+          {BLOCKED_FIELDS.map((item) => (
+            <li key={item}>× {item}</li>
+          ))}
+        </ul>
       </div>
-      {models.status === 'loading' ? (
-        <p className="cx-note" data-testid="conduit-lanes-state">
-          Structural lanes load with the initial state.
-        </p>
-      ) : null}
-      {models.status === 'error' ? (
-        <p className="cx-note cx-crimson" data-testid="conduit-lanes-state">
-          Structural lanes unavailable: the initial state did not load.
-        </p>
-      ) : null}
-      {models.sample !== null && sampleLane !== null ? (
-        <SourceStrips
-          source="sample"
-          title={`Original · ${SAMPLE_LABEL}`}
-          model={models.sample}
-          lane={sampleLane}
-          axisEndS={axisEndS}
-          reduced={reduced}
-        />
-      ) : models.sampleError !== null ? (
-        <p className="cx-note cx-crimson" data-testid="conduit-sample-error">
-          Sample structure unreadable ({models.sampleError.what}).
-        </p>
-      ) : null}
-      {models.ghost !== null && ghostLane !== null ? (
-        <SourceStrips
-          source="ghost"
-          title="Ghost Donor"
-          model={models.ghost}
-          lane={ghostLane}
-          axisEndS={axisEndS}
-          reduced={reduced}
-        />
-      ) : null}
-      <PatchLegend model={models.ghost} />
+      <details className="inspector-drawer" data-testid="conduit-inspector-drawer">
+        <summary>Inspect per-segment 3-lane telemetry</summary>
+        <div className="inspector-body">
+          {recipeLine !== undefined ? (
+            <p className="telemetry m-0" data-testid="conduit-recipe">
+              {recipeLine}
+            </p>
+          ) : null}
+          {models.status === 'loading' ? (
+            <p className="cx-note" data-testid="conduit-lanes-state">
+              Structural lanes load with the initial state.
+            </p>
+          ) : null}
+          {models.status === 'error' ? (
+            <p className="cx-note cx-crimson" data-testid="conduit-lanes-state">
+              Structural lanes unavailable: the initial state did not load.
+            </p>
+          ) : null}
+          {models.sample !== null && sampleLane !== null ? (
+            <SourceStrips
+              source="sample"
+              title={`Original · ${SAMPLE_LABEL}`}
+              model={models.sample}
+              lane={sampleLane}
+              axisEndS={axisEndS}
+              reduced={reduced}
+            />
+          ) : models.sampleError !== null ? (
+            <p className="cx-note cx-crimson" data-testid="conduit-sample-error">
+              Sample structure unreadable ({models.sampleError.what}).
+            </p>
+          ) : null}
+          {models.ghost !== null && ghostLane !== null ? (
+            <SourceStrips
+              source="ghost"
+              title="Ghost Donor"
+              model={models.ghost}
+              lane={ghostLane}
+              axisEndS={axisEndS}
+              reduced={reduced}
+            />
+          ) : null}
+          <PatchLegend model={models.ghost} />
+        </div>
+      </details>
     </div>
   );
+}
+
+/** Timescale of the primary track (first sampled item of the first segment), or `null` when unknown. */
+function primaryTimescale(model: ConduitModel | null): number | null {
+  if (model === null) return null;
+  for (const segment of model.segments) {
+    const item = segment.sampled.find((s) => s.trackId === model.primaryTrackId) ?? segment.sampled[0];
+    if (item !== undefined) return item.timescale;
+  }
+  return null;
 }
 
 function PatchLegend({ model }: { readonly model: ConduitModel | null }) {

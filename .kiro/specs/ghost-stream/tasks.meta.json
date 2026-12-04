@@ -904,6 +904,95 @@
         "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
         "timestamp": 1796381807201
       }
+    ],
+    "22.1 Overhaul theme tokens, typography scale, and header hierarchy": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796399225903
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796400884190
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796400884291
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796401426140
+      }
+    ],
+    "22.2 Wire bundled 16:9 darkroom posters & HUD overlays to Left and Right monitors": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796401433109
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796402580652
+      }
+    ],
+    "22.3 Build the Frankenstein Surgical Suture Bridge SVG and horizontal 4-Vertebrae X-Ray Spine": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796402580815
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796404056503
+      }
+    ],
+    "22.4 Add 1-click Blind Replay entry and 3-Tab Studio with Chimera & Kiro MCP Lab": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796404056688
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796405683256
+      }
+    ],
+    "22.5 Update and expand Web UI tests for the Surgical Stage, Blind Replay entry, and Kiro Lab": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796405683419
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796406304775
+      }
+    ],
+    "22. Frankenstein Surgical Stage, X-Ray Spine & Kiro Chimera Lab Polish": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796406304823
+      }
+    ],
+    "23. Final checkpoint - Surgical UI & Full Kiroween gates": [
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796406304935
+      },
+      {
+        "executionId": "c0fd776c-cc46-4163-940a-c56f1cba03ec",
+        "chatSessionId": "sess_5b86dfde-8bd3-4801-a818-9ba903d93e60",
+        "timestamp": 1796406577742
+      }
     ]
   }
 }

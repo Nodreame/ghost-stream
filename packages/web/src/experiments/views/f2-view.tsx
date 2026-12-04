@@ -170,7 +170,7 @@ export function F2View(_props: ExperimentViewProps) {
   return (
     <section className="exp-live grid gap-4" aria-label="F2 live players" data-testid="f2-view" data-phase={run.phase}>
       <header className="grid gap-2">
-        <h3 className="eyebrow m-0">Live players: phantom gap and missing segment</h3>
+        <h3 className="card-title">Live players: phantom gap and missing segment</h3>
         <p className="m-0 text-xs leading-snug text-ink-dim">
           Two independent players on two different streams. The label of each case comes from a recorded player event,
           never from the playlist.
@@ -282,7 +282,7 @@ function PhantomCard(props: CardProps & { readonly patched: boolean }) {
   return (
     <article className="exp-card grid content-start gap-3" aria-label="Phantom gap player" data-testid="f2-case-phantom">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="eyebrow m-0">Phantom gap {props.patched ? '· patched' : ''}</h4>
+        <h4 className="card-title">Phantom gap {props.patched ? '· patched' : ''}</h4>
         <span className="telemetry" data-testid="f2-phase-phantom">
           {trialPhaseText(view)}
         </span>
@@ -347,7 +347,7 @@ function MissingCard(props: CardProps) {
   return (
     <article className="exp-card grid content-start gap-3" aria-label="Missing segment player" data-testid="f2-case-missing">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="eyebrow m-0">Missing segment (counter-example)</h4>
+        <h4 className="card-title">Missing segment (counter-example)</h4>
         <span className="telemetry" data-testid="f2-phase-missing">
           {trialPhaseText(view)}
         </span>

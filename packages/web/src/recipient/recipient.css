@@ -1,8 +1,44 @@
-/* Recipient blind replay (task 17.1). Obsidian palette tokens come from index.css. */
+/*
+ * Recipient blind replay (tasks 17.1, 17.2, 22.4). Surgical Darkroom tokens come from index.css.
+ * Palette roles: bio-teal is the recipient identity and the focus state. Arterial crimson marks the
+ * broken stream, a severed or refused link and a first divergence. Suture emerald marks the applied
+ * single-variable patch. Type: 20px section title, 15px body, 13px metadata. Mono type is for the hash
+ * code and the patch diff only. Transitions list their properties (160ms to 220ms,
+ * cubic-bezier(0.22, 1, 0.36, 1)) and switch off under prefers-reduced-motion.
+ */
+.rc-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-line, #1e2430);
+  border-top: 2px solid var(--color-bio-teal, #2dd4bf);
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse 50% 160px at 50% 0%, rgb(45 212 191 / 0.08), transparent 75%),
+    var(--color-obsidian-raised, #10131a);
+}
+.rc-title {
+  color: var(--color-bio-teal, #2dd4bf);
+}
+.rc-detail {
+  margin: 0;
+  color: var(--color-ink, #f1f5f9);
+  font-size: var(--fs-body);
+}
+.rc-hash {
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Four-state stepper: a stitched chain of vertebrae ---------- */
 .rc-stepper {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.5rem 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -11,79 +47,103 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--color-line-strong, #2a3649);
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-line-strong, #334155);
   border-radius: 2px;
-  background: var(--color-obsidian-panel, #0f1520);
-  color: var(--color-ink-faint, #566174);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  background: var(--color-obsidian, #08090c);
+  color: var(--color-ink-dim, #94a3b8);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  transition:
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rc-step + .rc-step {
+  margin-left: 1.25rem;
+  position: relative;
+}
+.rc-step + .rc-step::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.25rem;
+  border-top: 1px dashed var(--color-line-strong, #334155);
 }
 .rc-step-index {
   display: inline-grid;
   place-items: center;
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
   border: 1px solid currentColor;
   border-radius: 9999px;
-  font-size: 0.65rem;
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
 }
 .rc-step[data-status="current"] {
-  color: var(--color-cyan-glow, #22d3ee);
-  border-color: rgb(34 211 238 / 0.6);
-  box-shadow: 0 0 14px rgb(34 211 238 / 0.2);
+  color: var(--color-bio-teal, #2dd4bf);
+  border-color: rgb(45 212 191 / 0.7);
+  background: rgb(45 212 191 / 0.1);
+  box-shadow: var(--shadow-glow-teal);
 }
 .rc-step[data-status="done"] {
-  color: var(--color-emerald-patch, #10b981);
-  border-color: rgb(16 185 129 / 0.5);
+  color: var(--color-bio-teal, #2dd4bf);
+  border-color: rgb(45 212 191 / 0.45);
 }
 .rc-step[data-status="failed"] {
-  color: var(--color-crimson, #ef4444);
-  border-color: rgb(239 68 68 / 0.6);
+  color: var(--color-arterial, #f43f5e);
+  border-color: rgb(244 63 94 / 0.65);
 }
+
+/* ---------- Panels, notices and errors ---------- */
 .rc-panel {
   display: grid;
   gap: 0.5rem;
   padding: 0.9rem 1rem;
-  border: 1px solid var(--color-line, #1a2231);
+  border: 1px solid var(--color-line, #1e2430);
   border-radius: 2px;
-  background: var(--color-obsidian-raised, #0b0f17);
+  background: var(--color-obsidian, #08090c);
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rc-panel[data-overall="pass"] {
-  border-color: rgb(16 185 129 / 0.45);
+  border-color: rgb(45 212 191 / 0.45);
 }
 .rc-panel[data-overall="fail"] {
-  border-color: rgb(239 68 68 / 0.55);
+  border-color: rgb(244 63 94 / 0.55);
 }
 .rc-notice {
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-left: 2px solid var(--color-ev-player, #a78bfa);
-  background: rgb(167 139 250 / 0.08);
-  color: var(--color-ink, #e6edf7);
-  font-size: 0.85rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-line, #1e2430);
+  border-left: 3px solid var(--color-bio-teal, #2dd4bf);
+  border-radius: 2px;
+  background: rgb(45 212 191 / 0.06);
+  color: var(--color-ink, #f1f5f9);
+  font-size: var(--fs-body);
 }
 .rc-error {
   display: grid;
   gap: 0.25rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgb(239 68 68 / 0.6);
+  border: 1px solid rgb(244 63 94 / 0.55);
+  border-left-width: 3px;
   border-radius: 2px;
-  background: rgb(239 68 68 / 0.08);
-  color: var(--color-ink, #e6edf7);
+  background: rgb(244 63 94 / 0.07);
+  color: var(--color-ink, #f1f5f9);
 }
 .rc-error h3 {
   margin: 0;
-  color: var(--color-crimson, #ef4444);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--color-arterial, #f43f5e);
+  font-size: var(--fs-body);
+  font-weight: 600;
 }
 .rc-error p {
   margin: 0;
+}
+.rc-start {
+  align-self: flex-end;
 }
 .rc-videos {
   display: grid;
@@ -96,48 +156,65 @@
   }
 }
 .rc-player[data-side="broken"] .cx-player-label {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .rc-player[data-side="patched"] .cx-player-label {
-  color: var(--color-cyan-glow, #22d3ee);
+  color: var(--color-bio-teal, #2dd4bf);
 }
 .rc-player[data-side="broken"] .cx-range {
-  background: rgb(239 68 68 / 0.65);
+  background: rgb(244 63 94 / 0.65);
 }
 .rc-player[data-side="patched"] .cx-range {
-  background: rgb(34 211 238 / 0.65);
+  background: rgb(45 212 191 / 0.65);
 }
-/* Reveal panel (task 17.2). */
+
+/* ---------- Reveal panel ---------- */
 .rc-verdict {
   display: grid;
   gap: 0.4rem;
   padding: 0.9rem 1rem;
-  border: 1px solid var(--color-line-strong, #2a3649);
+  border: 1px solid var(--color-line-strong, #334155);
   border-radius: 2px;
-  background: var(--color-obsidian-raised, #0b0f17);
+  background: var(--color-obsidian, #08090c);
+  transition:
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rc-verdict[data-outcome="divergence"] {
-  border-color: var(--color-crimson, #ef4444);
-  box-shadow: 0 0 0 2px rgb(239 68 68 / 0.35), 0 0 18px rgb(239 68 68 / 0.25);
+  border-color: var(--color-arterial, #f43f5e);
+  box-shadow: var(--shadow-glow-arterial);
 }
 .rc-verdict[data-outcome="match"] {
-  border-color: rgb(16 185 129 / 0.6);
-  box-shadow: 0 0 0 1px rgb(16 185 129 / 0.25);
+  border-color: rgb(45 212 191 / 0.6);
+  box-shadow: var(--shadow-glow-teal);
+}
+.rc-verdict-title[data-tone="divergence"] {
+  color: var(--color-arterial, #f43f5e);
+}
+.rc-verdict-title[data-tone="match"] {
+  color: var(--color-bio-teal, #2dd4bf);
+}
+.rc-verdict-title[data-tone="none"] {
+  color: var(--color-ink-dim, #94a3b8);
+}
+.rc-reproduced {
+  color: var(--color-arterial, #f43f5e);
 }
 .rc-layer {
   display: grid;
   gap: 0.4rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid var(--color-line, #1a2231);
-  border-left: 3px solid var(--color-line-strong, #2a3649);
+  border: 1px solid var(--color-line, #1e2430);
+  border-left: 3px solid var(--color-line-strong, #334155);
   border-radius: 2px;
-  background: var(--color-obsidian-raised, #0b0f17);
+  background: var(--color-obsidian, #08090c);
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rc-layer[data-status="diverged"] {
-  border-left-color: var(--color-crimson, #ef4444);
+  border-left-color: var(--color-arterial, #f43f5e);
 }
 .rc-layer[data-status="matched"] {
-  border-left-color: var(--color-emerald-patch, #10b981);
+  border-left-color: var(--color-bio-teal, #2dd4bf);
 }
 .rc-item {
   display: grid;
@@ -146,26 +223,36 @@
   align-items: start;
 }
 .rc-item-outcome {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-dim, #8b98ad);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--color-ink-dim, #94a3b8);
 }
 .rc-item[data-outcome="divergence"] .rc-item-outcome {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .rc-item[data-outcome="match"] .rc-item-outcome {
-  color: var(--color-emerald-patch, #10b981);
+  color: var(--color-bio-teal, #2dd4bf);
+}
+.rc-diff-line {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 .rc-diff-line[data-kind="before"] {
-  color: var(--color-crimson, #ef4444);
+  color: var(--color-arterial, #f43f5e);
 }
 .rc-diff-line[data-kind="after"] {
-  color: var(--color-emerald-patch, #10b981);
+  color: var(--color-suture, #34d399);
 }
 .rc-notes {
   padding: 0.5rem 0.75rem;
   border-left: 2px solid var(--color-ev-structural, #fbbf24);
   background: rgb(251 191 36 / 0.07);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-step,
+  .rc-panel,
+  .rc-verdict,
+  .rc-layer {
+    transition: none;
+  }
 }

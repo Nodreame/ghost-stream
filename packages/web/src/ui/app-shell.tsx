@@ -17,12 +17,11 @@ import { VideoSlotsProvider } from './video-slots';
 import { useMode } from './mode';
 import { HeroControlBar, useHeroControls } from './hero';
 import type { HeroControls } from './hero';
-import { ChamberLeft } from './chamber-left';
+import { ChamberLeft, ChamberLeftReadouts } from './chamber-left';
 import { ConduitCenter } from './conduit-center';
-import { ChamberRight } from './chamber-right';
+import { ChamberRight, ChamberRightReadouts } from './chamber-right';
 import { LiveLanes } from './live-lanes';
 import { ExperimentPanel } from './experiment-panel';
-import { RuntimeSwitcher } from './runtime-switcher';
 import { CrossOriginCounter } from './cross-origin-counter';
 import { OpenPackButton } from './open-pack';
 import { Footer } from './footer';
@@ -37,8 +36,7 @@ import type { ComparisonEngineOptions } from '../engine/react';
 import { ExperimentRunnerProvider, registerAllExperimentViews } from '../experiments';
 import type { ExperimentRunnerOptions } from '../experiments';
 
-export const VALUE_SENTENCE =
-  'Strip confidential video & URLs — transplant only the broken HLS timeline skeleton onto a public blue-slate donor.';
+export const VALUE_SENTENCE = 'Reproduce confidential video bugs on a safe Ghost body without exposing a single frame.';
 
 export interface AppShellProps {
   /** Share the UI store with tests or the comparison engine. Defaults to a fresh store. */
@@ -151,37 +149,34 @@ function ShellLayout({
   const engine = useComparisonEngine({ ...engineOptions, enabled: sender });
   return (
     <EngineProvider value={engine}>
-      <div className="grid-bg scanlines min-h-screen" data-testid="app-shell" data-mode={mode.mode}>
+      <div className="canvas-bg min-h-screen" data-testid="app-shell" data-mode={mode.mode}>
         <a href="#workbench" className="skip-link">
           Skip to workbench
         </a>
 
-        <header className="mx-auto max-w-7xl px-6 pt-6" data-testid="app-header">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="flex items-center gap-3">
-              <p className="wordmark" data-testid="wordmark">
-                Ghost <span>Stream</span>
-              </p>
-              <span className="mode-badge" data-testid="mode-badge" data-mode={mode.mode}>
-                {sender ? 'Sender mode' : 'Recipient mode'}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-end gap-4">
-              {sender ? <RuntimeSwitcher /> : null}
-              <OpenPackButton onOpen={mode.openPack} />
-              <CrossOriginCounter origin={origin} source={performanceSource} />
-            </div>
+        <header className="app-header mx-auto max-w-7xl px-6" data-testid="app-header">
+          <p className="wordmark" data-testid="wordmark">
+            Ghost <span>Stream</span>
+          </p>
+          <div className="header-status">
+            <span className="mode-badge" data-testid="mode-badge" data-mode={mode.mode}>
+              {sender ? 'Sender mode' : 'Recipient mode'}
+            </span>
+            <OpenPackButton onOpen={mode.openPack} />
+            <CrossOriginCounter origin={origin} source={performanceSource} />
           </div>
+        </header>
 
+        <section className="mx-auto max-w-7xl px-6 pt-1" aria-label="Value proposition and comparison controls" data-testid="hero-band">
           <h1 className="value-sentence" data-testid="value-sentence">
-            Strip <span className="hl-crimson">confidential video {'&'} URLs</span> — transplant only the broken HLS
-            timeline skeleton onto a <span className="hl-cyan">public blue-slate donor</span>.
+            Reproduce <span className="hl-crimson">confidential video</span> bugs on a safe{' '}
+            <span className="hl-cyan">Ghost body</span> without exposing a single frame.
           </h1>
 
           {sender ? <HeroControlBar {...hero} /> : null}
-        </header>
+        </section>
 
-        <main id="workbench" tabIndex={-1} className="mx-auto max-w-7xl px-6 pt-6" data-testid="app-main">
+        <main id="workbench" tabIndex={-1} className="mx-auto max-w-7xl px-6 pt-3" data-testid="app-main">
           {sender ? <SenderWorkbench /> : <RecipientView mode={mode} options={recipientOptions} reveal={revealPanel} />}
         </main>
 
@@ -193,14 +188,18 @@ function ShellLayout({
 
 function SenderWorkbench(): ReactNode {
   return (
-    <div className="flex flex-col gap-6" data-testid="sender-workbench">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,0.6fr)_minmax(0,1fr)]">
+    <div className="flex flex-col gap-4" data-testid="sender-workbench">
+      <div className="surgical-stage grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.7fr)_minmax(0,1fr)]">
         <ChamberLeft />
         <ConduitCenter />
         <ChamberRight />
       </div>
       <LiveLanes />
       <ExperimentPanel />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2" data-testid="stage-readouts">
+        <ChamberLeftReadouts />
+        <ChamberRightReadouts />
+      </div>
     </div>
   );
 }

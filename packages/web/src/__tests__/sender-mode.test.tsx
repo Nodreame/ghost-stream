@@ -428,7 +428,9 @@ describe('Requirement 18.10 — while unconfirmed, playback, the conduit and the
       expect(gateState(h.container)).toBe('unconfirmed');
       const body = must(h.container, 'experiment-body');
       expect(body.querySelector('[data-testid^="findings-"]'), `${fault} findings`).not.toBeNull();
-      expect(body.querySelector('[data-testid^="disclosure-list-"] li'), `${fault} disclosure`).not.toBeNull();
+      // The disclosure list lives in the provenance tab. Its panel is mounted (hidden) while another tab is active.
+      const provenance = must(h.container, 'panel-provenance');
+      expect(provenance.querySelector('[data-testid^="disclosure-list-"] li'), `${fault} disclosure`).not.toBeNull();
       // A patch diff, or the stated reason there is none (the F2 missing-segment case).
       expect(body.querySelector('[data-testid^="patch-diff-"], [data-testid^="patch-none-"]'), `${fault} patch`).not.toBeNull();
     }

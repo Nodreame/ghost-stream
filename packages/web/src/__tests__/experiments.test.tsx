@@ -37,7 +37,7 @@ import type { CaseModel, ExperimentModel, FaultId, RuntimeRow } from '../experim
 import { NOT_OBSERVED_LABEL, TelemetryCollector } from '../telemetry';
 import type { PerformanceSource, PlayerContext, RvfcMetadata, TelemetryVideo } from '../telemetry';
 import { TelemetryProvider } from '../telemetry/react';
-import { AppShell, ExperimentPanel, createWorkbenchStore } from '../ui';
+import { AppShell, ExperimentPanel, WorkbenchProvider, createWorkbenchStore } from '../ui';
 import { InitialStateProvider } from '../ui/use-initial-state';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -473,9 +473,11 @@ async function mountPanel(collector = new TelemetryCollector(), options: { ready
   const root = createRoot(container);
   await act(async () => {
     root.render(
-      <Providers collector={collector} {...(options.ready !== undefined ? { ready: options.ready } : {})}>
-        <ExperimentPanel />
-      </Providers>,
+      <WorkbenchProvider>
+        <Providers collector={collector} {...(options.ready !== undefined ? { ready: options.ready } : {})}>
+          <ExperimentPanel />
+        </Providers>
+      </WorkbenchProvider>,
     );
   });
   mounted.push({ root, container });

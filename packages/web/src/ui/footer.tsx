@@ -12,7 +12,7 @@ export function Footer() {
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <EvidenceLegend />
         <section aria-label="Honesty statement" className="flex flex-col gap-2">
-          <h2 className="eyebrow">What this proves</h2>
+          <h2 className="section-title">What this proves</h2>
           <p className="text-xs leading-snug text-ink-dim" data-testid="provenance-statement">
             {PROVENANCE_STATEMENT}
           </p>

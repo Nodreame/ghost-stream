@@ -156,7 +156,7 @@ export function F4View(_props: ExperimentViewProps) {
   return (
     <section className="exp-live grid gap-4" aria-label="F4 live trials" data-testid="f4-view" data-phase={run.phase}>
       <header className="grid gap-2">
-        <h3 className="eyebrow m-0">Live trials: cold seek and warm seek</h3>
+        <h3 className="card-title">Live trials: cold seek and warm seek</h3>
         <p className="m-0 text-xs leading-snug text-ink-dim">
           Two fresh players, one stimulus each. The seek is a recorded harness action, never evidence. Selected segment
           and first presented frame are measured after it.
@@ -221,7 +221,7 @@ export function F4View(_props: ExperimentViewProps) {
       </div>
 
       <div className="exp-card grid gap-2" data-testid="f4-comparison">
-        <h4 className="eyebrow m-0">Side by side</h4>
+        <h4 className="card-title">Side by side</h4>
         <ComparisonRow
           testId="f4-compare-segment"
           layer="player"
@@ -279,7 +279,7 @@ function TrialCard(props: {
   return (
     <article className="exp-card grid content-start gap-3" aria-label={props.title} data-testid={`f4-trial-${kind}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="eyebrow m-0">{props.title}</h4>
+        <h4 className="card-title">{props.title}</h4>
         <span className="telemetry" data-testid={`f4-phase-${kind}`}>
           {trialPhaseText(view)}
         </span>

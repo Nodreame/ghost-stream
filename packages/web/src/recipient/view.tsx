@@ -69,10 +69,10 @@ export function RecipientView({ mode, options, reveal: RevealPanel }: RecipientV
       data-testid="recipient-shell"
       data-source={mode.source}
       data-state={view.state}
-      className="chamber-cyan flex flex-col gap-4 p-6"
+      className="rc-shell"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="recipient-title" className="eyebrow" style={{ color: 'var(--color-cyan-glow)' }} data-testid="recipient-title">
+        <h2 id="recipient-title" className="section-title rc-title" data-testid="recipient-title">
           Recipient blind replay
         </h2>
         <button type="button" className="btn-ghost" data-testid="back-to-sender" onClick={mode.returnToSender}>
@@ -81,11 +81,11 @@ export function RecipientView({ mode, options, reveal: RevealPanel }: RecipientV
         </button>
       </div>
 
-      <p className="text-ink" data-testid="recipient-detail">
+      <p className="rc-detail" data-testid="recipient-detail">
         {entryDetail(mode)}
       </p>
       {mode.source === 'hash' ? (
-        <p className="telemetry" data-testid="recipient-hash">
+        <p className="telemetry rc-hash" data-testid="recipient-hash">
           {mode.hash.length > 64 ? `${mode.hash.slice(0, 64)}…` : mode.hash}
         </p>
       ) : null}
@@ -129,7 +129,7 @@ export function RecipientView({ mode, options, reveal: RevealPanel }: RecipientV
           <div className="flex flex-wrap items-end justify-between gap-3">
             <RuntimeSwitcher disabled={view.state === 'revealing' || view.state === 'compared'} />
             {replay.canReplay && !view.replay.started && view.state === 'replaying' ? (
-              <button type="button" className="btn-hero" data-testid="start-replay" onClick={() => replay.begin()}>
+              <button type="button" className="gate-enter rc-start" data-testid="start-replay" onClick={() => replay.begin()}>
                 Start blind replay
               </button>
             ) : null}
