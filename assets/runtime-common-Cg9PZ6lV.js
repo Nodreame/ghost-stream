@@ -1,0 +1,1 @@
+function o(e,r){const t=String(r.version);return t!==e?{ok:!1,error:{kind:"runtime-version-mismatch",expected:e,actual:t,message:`Runtime version mismatch: expected hls.js ${e} but the loaded build reports ${t}.`}}:{ok:!0,value:{version:e,Hls:r,Events:r.Events,ErrorDetails:r.ErrorDetails,createHls:n=>new r(n)}}}export{o as c};
