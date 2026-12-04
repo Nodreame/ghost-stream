@@ -481,6 +481,38 @@ The six required property-based tests P1-P6 live in `packages/core/tests/pbt` (`
 - [x] 21. Final checkpoint - Full gates
   - Ensure all tests pass, ask the user if questions arise. This covers `pnpm test`, `pnpm test:pbt`, `pnpm build`, and `pnpm verify:kiroween`.
 
+- [ ] 22. Frankenstein Surgical Stage, X-Ray Spine & Kiro Chimera Lab Polish
+  - [ ] 22.1 Overhaul theme tokens, typography scale, and header hierarchy
+    - Update `packages/web/src/index.css` and `packages/web/src/ui/app-shell.tsx` to implement `.kiro/steering/ui-design.md`: surgical obsidian `#08090c` canvas (removing 32px graph-paper grid and sweeping CRT scanlines), spectral bio-teal `#2dd4bf`, arterial crimson `#f43f5e`, suture emerald `#34d399`, high-contrast `#f1f5f9` / `#94a3b8` text, 2 system font stacks with `tabular-nums`, sentence-case `<h1>`/`<h2>` headings (removing `.eyebrow` uppercase pre-heading kickers above section titles), and a `>= 13px` (`0.8125rem`) floor above the fold.
+    - Update `VALUE_SENTENCE` in `app-shell.tsx` (and matching constant in `shell.test.tsx`) to direct, em-dash-free copy (`Reproduce confidential video bugs on a safe Ghost body without exposing a single frame.`), give the `Ghost Stream` wordmark primary `20px` bold visual weight on a compact single-row `<header>`, and relocate `<RuntimeSwitcher />` out of `<header>` into `ExperimentPanel`'s toolbar (keeping `[data-testid="runtime-1.7.4"]` and `[data-testid="runtime-1.6.13"]` mounted in `AppShell`).
+    - Replace any `transition: all` with explicit property transitions (`160ms–220ms cubic-bezier(0.22, 1, 0.36, 1)`) and keep `@media (prefers-reduced-motion: reduce)`.
+    - _Requirements: 31.1, 31.2, 20.1, 30.4_
+
+  - [ ] 22.2 Wire bundled 16:9 darkroom posters & HUD overlays to Left and Right monitors
+    - In `packages/web/src/ui/chamber-left.tsx`, import `../assets/art/confidential-boardroom.webp` and render `<img data-testid="art-confidential-poster" alt="" aria-hidden="true" />` (`pointer-events: none`) inside `video-slot-left` as the idle/staging `16:9` backdrop, smoothly transitioning to `opacity: 0` (`data-visible="false"`) whenever `engineView.left.phase` is actively playing/paused/ended so real MSE `<video>` frames are never obscured; layer a crisp **Corporate Confidential Broadcast HUD** (`INTERNAL LIVE · Q4 REVENUE BRIEFING`, `corp-live.internal` watermark) that pulses crimson when unpatched playback hits a buffered hole; keep `sample-label`, `seal-stamp`, `no-egress-badge`, `drop-zone`, and zero-upload folder loading intact.
+    - In `packages/web/src/ui/chamber-right.tsx`, import `../assets/art/ghost-vessel.webp` and render `<img data-testid="art-ghost-poster" alt="" aria-hidden="true" />` (`pointer-events: none`) inside `video-slot-right` as the matching idle/staging `16:9` backdrop (fading to `opacity: 0` during active playback), paired with a **Spectral Ghost Calibration Reticle HUD** (`SYNTHETIC GHOST BODY · 0 PRIVATE PIXELS`), while keeping `donor-label`, `donor-public-label`, `chip-donor-id`, `chip-init-sha`, `chip-mdat-sha`, and `chip-segments` test hooks intact.
+    - _Requirements: 31.3, 31.4, 18.1, 18.2, 18.3_
+
+  - [ ] 22.3 Build the Frankenstein Surgical Suture Bridge SVG and horizontal 4-Vertebrae X-Ray Spine
+    - In `packages/web/src/conduit/graft-conduit.tsx` and `packages/web/src/ui/conduit-center.tsx`, replace the tiny vertical pipe with an inline **Frankenstein Surgical Suture Bridge SVG** (`data-testid="surgical-suture-svg"`) sized to match the `16:9` monitor row height: upper crimson severed branch (`mdat`, `udta/meta`, `filenames`, `CDN URLs` blocked locally) and lower bio-teal spine branch (`EXTINF`, `tfdt`, `sample durations`, `discontinuity / gap flags`) displaying a crimson electrical fracture arc when `!patchApplied` and emerald cross-stitches (`╳─╳─╳`) when `patchApplied`. Wrap the detailed per-segment `SourceStrips` inside a collapsed-by-default `<details data-testid="conduit-inspector-drawer">` so all `conduit-*` DOM nodes stay queryable without stretching the opening viewport.
+    - In `packages/web/src/ui/live-lanes.tsx`, render a full-width horizontal **4-Vertebrae X-Ray Timeline Spine** (`data-testid="xray-spine"`) across `0.0s — axisEndS` showing `Seg 1`–`Seg 4` vertebrae, real-time `left` and `right` `mediaTime` playhead needles driven strictly by `Telemetry_Collector`, the `[2.00, 3.25)` crimson fracture chasm when unpatched, and emerald cross-stitches when patched; wrap the detailed 4-lane readout rows (`lane-expected`, `lane-sampled`, `lane-buffered`, `lane-presented`) inside `<details data-testid="live-lanes-drawer">`.
+    - _Requirements: 31.5, 31.6, 18.4, 21.2_
+
+  - [ ] 22.4 Add 1-click Blind Replay entry and 3-Tab Studio with Chimera & Kiro MCP Lab
+    - In `packages/web/src/export/disclosure-gate-panel.tsx`, add an `"Enter Recipient Blind Replay"` button (`data-testid="enter-blind-replay"`), disabled while `!gate.confirmed` and enabled once `gate.confirmed`, that encodes `active.recipe` via `encodeRecipe` and updates `window.location.hash` (dispatching `HashChangeEvent` if needed) so users transition directly into the 4-state `RecipientView` in one click (and can return via `back-to-sender`).
+    - Create `packages/web/src/ui/chimera-kiro-lab.tsx` importing `../assets/art/chimera-spine.webp` (`data-testid="art-chimera-spine"`) as a `16:9` anatomical visual plate alongside (a) the **5-Organ Frankenstein Chimera Diagram** (`data-testid="chimera-diagram"`) whose organs highlight from live Workbench state, and (b) the **Live Kiro MCP Tool Preview** (`data-testid="kiro-mcp-preview"`) with interactive selector across `inspect_public_recipe`, `verify_sanitization`, and `graft_from_recipe` computed purely in memory via `@ghost-stream/core` on the active preset recipe and public donor, plus `.kiro/settings/mcp.json` reference and P1–P6 `fast-check` summary.
+    - Refactor `packages/web/src/ui/experiment-panel.tsx` to place `<DisclosureGateSlot faultId={selected} />` prominently above a 3-tab ARIA `tablist` (`data-testid="studio-tabs"`: `tab-scenarios`, `tab-chimera-kiro`, `tab-provenance`), keeping inactive `tabpanel` elements mounted in the DOM with `hidden` so state and existing DOM queries remain deterministic, and integrating `<RuntimeSwitcher />` cleanly in `tab-scenarios` (with clear contextual callout for `F5`).
+    - Also refine `packages/web/src/recipient/` styling (`recipient.css`, `view.tsx`, `stepper.tsx`) to match the upgraded Surgical Darkroom palette and typography while preserving all 4-state blind-replay invariants (`loading → replaying → revealing → compared`).
+    - _Requirements: 31.7, 31.8, 18.5, 18.6, 18.7, 18.10, 22.1, 22.2_
+
+  - [ ] 22.5 Update and expand Web UI tests for the Surgical Stage, Blind Replay entry, and Kiro Lab
+    - Update `packages/web/src/__tests__/shell.test.tsx` for the updated em-dash-free `VALUE_SENTENCE` and verify `<RuntimeSwitcher />` is relocated out of `<header>` while remaining functional in the Workbench.
+    - Add unit tests verifying: (a) `conduit-inspector-drawer` and `live-lanes-drawer` are collapsed by default while `surgical-suture-svg` and `xray-spine` reflect `patchApplied` state; (b) `enter-blind-replay` is disabled before confirming `Public_Timing_Disclosure` and switches `AppShell` into `recipient` mode once confirmed and clicked; (c) `studio-tabs` switches cleanly across `tab-scenarios`, `tab-chimera-kiro`, and `tab-provenance`, and `kiro-mcp-preview` renders deterministic `inspect_public_recipe`, `verify_sanitization`, and `graft_from_recipe` outputs with zero network calls; (d) `art-confidential-poster`, `art-ghost-poster`, and `art-chimera-spine` render bundled `.webp` asset URLs (`pointer-events: none`) and fade monitor posters out (`data-visible="false"`) once playback is active so MSE frames are never obscured.
+    - _Requirements: 31.1, 31.2, 31.5, 31.6, 31.7, 31.8_
+
+- [ ] 23. Final checkpoint - Surgical UI & Full Kiroween gates
+  - Run `pnpm test`, `pnpm test:pbt`, `pnpm build`, `pnpm verify:donors`, and `pnpm verify:kiroween` and verify all five commands exit 0 with zero TypeScript errors and zero outbound requests.
+
 ## Notes
 
 - Tasks marked with `*` are optional unit, integration, or browser tests and can be skipped for a faster MVP.
@@ -532,7 +564,12 @@ The six required property-based tests P1-P6 live in `packages/core/tests/pbt` (`
     { "id": 35, "tasks": ["19.3"] },
     { "id": 36, "tasks": ["20.1"] },
     { "id": 37, "tasks": ["20.2"] },
-    { "id": 38, "tasks": ["21"] }
+    { "id": 38, "tasks": ["21"] },
+    { "id": 39, "tasks": ["22.1"] },
+    { "id": 40, "tasks": ["22.2", "22.3"] },
+    { "id": 41, "tasks": ["22.4"] },
+    { "id": 42, "tasks": ["22.5"] },
+    { "id": 43, "tasks": ["23"] }
   ]
 }
 ```

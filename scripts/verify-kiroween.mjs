@@ -19,7 +19,11 @@ checkFile('README.md');
 checkFile('.kiro/steering/product.md');
 checkFile('.kiro/steering/architecture-invariants.md');
 checkFile('.kiro/steering/tech.md');
+checkFile('.kiro/steering/ui-design.md');
 checkFile('packages/donors/assets/manifest.json');
+checkFile('packages/web/src/assets/art/confidential-boardroom.webp');
+checkFile('packages/web/src/assets/art/ghost-vessel.webp');
+checkFile('packages/web/src/assets/art/chimera-spine.webp');
 
 // Verify .kiro (and its settings/specs subdirectories) are NOT ignored by git
 for (const target of ['.kiro', '.kiro/settings', '.kiro/specs']) {
