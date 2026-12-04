@@ -2,6 +2,10 @@
 
 > **Privacy-Preserving HLS/fMP4 Timeline Fault Reproducer** — built for **Kiroween 2026 (`Frankenstein` Category)**.
 
+- **Live Workbench (GitHub Pages, 0 setup / 0 outbound requests):** https://nodreame.github.io/ghost-stream/
+- **Kiroween 2026 Devpost Submission Write-Up:** [docs/DEVPOST_SUBMISSION.md](./docs/DEVPOST_SUBMISSION.md)
+- **Kiro Spec / Steering / Hooks / MCP Config:** [`.kiro/`](./.kiro)
+
 Customers often cannot share confidential enterprise videos with player vendors or open-source maintainers when reporting HLS playback bugs. **Ghost Stream** extracts the exact structural timeline fault from a local fMP4 HLS stream (zero cloud upload) and grafts it onto a clean, public, synthetic blue-slate H.264/AAC donor stream. Recipients can blind-replay the result, audit its Media Provenance, and test single-variable candidate patches.
 
 The generator accepts only a versioned public recipe and a public donor template. It never receives customer `mdat` bytes, file names, CDN URLs or private metadata boxes.
