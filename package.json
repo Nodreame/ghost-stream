@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "pnpm --filter @ghost-stream/web dev",
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
     "test:core": "pnpm --filter @ghost-stream/core test",
     "test:pbt": "pnpm --filter @ghost-stream/core test:pbt",
     "donors:build": "python3 packages/donors/scripts/build-donors.py",

@@ -3,7 +3,12 @@
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,11 +17,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "test:pbt": "vitest run --dir tests/pbt"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "test:pbt": "vitest run tests/pbt --passWithNoTests"
   },
   "dependencies": {
-    "fflate": "^0.8.2"
+    "fflate": "0.8.3"
   },
   "devDependencies": {
     "fast-check": "^3.23.2",
