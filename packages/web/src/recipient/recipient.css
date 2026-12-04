@@ -1,0 +1,171 @@
+/* Recipient blind replay (task 17.1). Obsidian palette tokens come from index.css. */
+.rc-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-line-strong, #2a3649);
+  border-radius: 2px;
+  background: var(--color-obsidian-panel, #0f1520);
+  color: var(--color-ink-faint, #566174);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rc-step-index {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+}
+.rc-step[data-status="current"] {
+  color: var(--color-cyan-glow, #22d3ee);
+  border-color: rgb(34 211 238 / 0.6);
+  box-shadow: 0 0 14px rgb(34 211 238 / 0.2);
+}
+.rc-step[data-status="done"] {
+  color: var(--color-emerald-patch, #10b981);
+  border-color: rgb(16 185 129 / 0.5);
+}
+.rc-step[data-status="failed"] {
+  color: var(--color-crimson, #ef4444);
+  border-color: rgb(239 68 68 / 0.6);
+}
+.rc-panel {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-line, #1a2231);
+  border-radius: 2px;
+  background: var(--color-obsidian-raised, #0b0f17);
+}
+.rc-panel[data-overall="pass"] {
+  border-color: rgb(16 185 129 / 0.45);
+}
+.rc-panel[data-overall="fail"] {
+  border-color: rgb(239 68 68 / 0.55);
+}
+.rc-notice {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--color-ev-player, #a78bfa);
+  background: rgb(167 139 250 / 0.08);
+  color: var(--color-ink, #e6edf7);
+  font-size: 0.85rem;
+}
+.rc-error {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(239 68 68 / 0.6);
+  border-radius: 2px;
+  background: rgb(239 68 68 / 0.08);
+  color: var(--color-ink, #e6edf7);
+}
+.rc-error h3 {
+  margin: 0;
+  color: var(--color-crimson, #ef4444);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rc-error p {
+  margin: 0;
+}
+.rc-videos {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .rc-videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rc-player[data-side="broken"] .cx-player-label {
+  color: var(--color-crimson, #ef4444);
+}
+.rc-player[data-side="patched"] .cx-player-label {
+  color: var(--color-cyan-glow, #22d3ee);
+}
+.rc-player[data-side="broken"] .cx-range {
+  background: rgb(239 68 68 / 0.65);
+}
+.rc-player[data-side="patched"] .cx-range {
+  background: rgb(34 211 238 / 0.65);
+}
+/* Reveal panel (task 17.2). */
+.rc-verdict {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-line-strong, #2a3649);
+  border-radius: 2px;
+  background: var(--color-obsidian-raised, #0b0f17);
+}
+.rc-verdict[data-outcome="divergence"] {
+  border-color: var(--color-crimson, #ef4444);
+  box-shadow: 0 0 0 2px rgb(239 68 68 / 0.35), 0 0 18px rgb(239 68 68 / 0.25);
+}
+.rc-verdict[data-outcome="match"] {
+  border-color: rgb(16 185 129 / 0.6);
+  box-shadow: 0 0 0 1px rgb(16 185 129 / 0.25);
+}
+.rc-layer {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-line, #1a2231);
+  border-left: 3px solid var(--color-line-strong, #2a3649);
+  border-radius: 2px;
+  background: var(--color-obsidian-raised, #0b0f17);
+}
+.rc-layer[data-status="diverged"] {
+  border-left-color: var(--color-crimson, #ef4444);
+}
+.rc-layer[data-status="matched"] {
+  border-left-color: var(--color-emerald-patch, #10b981);
+}
+.rc-item {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+.rc-item-outcome {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim, #8b98ad);
+}
+.rc-item[data-outcome="divergence"] .rc-item-outcome {
+  color: var(--color-crimson, #ef4444);
+}
+.rc-item[data-outcome="match"] .rc-item-outcome {
+  color: var(--color-emerald-patch, #10b981);
+}
+.rc-diff-line[data-kind="before"] {
+  color: var(--color-crimson, #ef4444);
+}
+.rc-diff-line[data-kind="after"] {
+  color: var(--color-emerald-patch, #10b981);
+}
+.rc-notes {
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--color-ev-structural, #fbbf24);
+  background: rgb(251 191 36 / 0.07);
+}
